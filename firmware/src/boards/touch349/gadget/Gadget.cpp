@@ -3,6 +3,7 @@
 #include "Gadget.h"
 #include "ClockFaces.h"
 #include "TimerFaces.h"
+#include "Wake.h"
 #include "Apps.h"
 #include "RetroScene.h"
 #include <Preferences.h>
@@ -1032,6 +1033,7 @@ void Gadget_Begin(uint16_t *canvas, I2cMasterBus *bus, void (*amp)(bool))
   Radio_Begin(bus, amp);
   Diag_Begin(bus);
   Mic_Begin(bus);
+  Wake_Begin();
   Assistant_Begin();
   Radio_SetVolume(prefs.getUChar("volume", 30));
   int st = prefs.getUChar("st2", 6);
@@ -1211,6 +1213,62 @@ static void moveTick(const DateTime &now)
   state.dirty = true;
 }
 
+// The wake word opens the assistant's page from any other; when the conversation is over (a goodbye, the silence that
+// closes a chat, the end of a single answer) it goes back to that page, and darkens the screen again if it was dark.
+// Leaving the page by hand, or a page the assistant itself opens, cancels the way back.
+static struct {
+  bool on = false;      // a way back is pending
+  Mode back = Mode::Clock;
+  bool dark = false;    // the screen was off before
+  bool engaged = false; // the assistant has listened at least once
+  uint32_t start_ms = 0, idle_ms = 0;
+} wake_back;
+
+static void wakeTick()
+{
+  if (Wake_TakeHit()) {  // to the assistant's page, which starts listening
+    if (state.mode != Mode::Assistant) {
+      wake_back.on = true;
+      wake_back.back = state.mode;
+      wake_back.dark = board().displayOn() == 0;
+      wake_back.engaged = false;
+      wake_back.start_ms = millis();
+      wake_back.idle_ms = 0;
+    }
+    board().setDisplayOn(true);
+    state.mode = Mode::Assistant;
+    state.mode_until_ms = 0;
+    state.dirty = true;
+    Assistant_Wake();
+    return;
+  }
+  if (!wake_back.on) return;
+  if (state.mode != Mode::Assistant) {
+    wake_back.on = false;
+    return;
+  }
+  AssistState st = Assistant_State();
+  if (st == AssistState::Listening || st == AssistState::Thinking || st == AssistState::Speaking) {
+    wake_back.engaged = true;
+    wake_back.idle_ms = 0;
+    return;
+  }
+  // Ready after a conversation (the chat closed), or never got going (no connection, an error, a code to enter)
+  bool over = wake_back.engaged ? (st == AssistState::Ready && !Assistant_Chat()) || st == AssistState::Error
+                                : millis() - wake_back.start_ms > 20000 && st != AssistState::Activate;
+  if (!over) {
+    wake_back.idle_ms = 0;
+    return;
+  }
+  if (!wake_back.idle_ms) wake_back.idle_ms = millis() | 1;
+  if (millis() - wake_back.idle_ms < 1500) return;  // the last words on screen a moment longer
+  wake_back.on = false;
+  state.mode = wake_back.back;
+  state.mode_until_ms = 0;
+  state.dirty = true;
+  if (wake_back.dark) board().setDisplayOn(false);
+}
+
 void Gadget_Tick(const DateTime &now)
 {
   settings::tick();
@@ -1219,6 +1277,8 @@ void Gadget_Tick(const DateTime &now)
     String n, a;
     if (Assistant_TakeCommand(n, a)) Assistant_CommandDone(Gadget_Command(n, a));
   }
+  wakeTick();
+  Wake_SetBusy(state.mode == Mode::Assistant);
   static Mode was = Mode::Info;  // the assistant works while its page is shown
   if (state.mode != was) {
     if (was == Mode::Assistant) {
@@ -1615,6 +1675,7 @@ String Gadget_Command(const String &name, const String &arg)
     }
     return "{\"hints_seen\":" + String(hints_seen) + "}";
   }
+  if (name == "wake") return Wake_Command(arg);  // "" | sim | log1 | log0 | gain<n> | cut<n>
   if (name == "assist") {  // press | release | tap (push to talk without a finger); answers the assistant state
     if (arg == "press") Assistant_PressStart();
     else if (arg == "release") Assistant_PressEnd();

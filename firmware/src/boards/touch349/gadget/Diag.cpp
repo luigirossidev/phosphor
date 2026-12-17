@@ -3,6 +3,7 @@
 #include "Diag.h"
 #include "Mic.h"
 #include "Radio.h"
+#include "Wake.h"
 #include <driver/i2c_master.h>
 #include <esp_heap_caps.h>
 #include <math.h>
@@ -83,6 +84,7 @@ static String micJson(int addr, int ms)
   if (addr < 0) return "\"mic\":{\"error\":\"no ES7210 on the I2C bus\"}";
   ms = constrain(ms, 200, 5000);
   String note;
+  Wake_Release();
   if (!Mic_Start(30, &note)) return "\"mic\":{\"error\":\"" + note + "\"}";
   Level left, right;
   uint32_t frames = 0, zero_frames = 0;

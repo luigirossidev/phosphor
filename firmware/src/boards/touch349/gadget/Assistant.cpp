@@ -18,6 +18,7 @@
 #include "Mic.h"
 #include "Radio.h"
 #include "Settings.h"
+#include "Wake.h"
 
 #ifndef FW_VERSION
 #define FW_VERSION "dev"
@@ -52,6 +53,8 @@ static volatile AssistState st = AssistState::Off;
 static volatile uint32_t st_ms = 0;
 static volatile float level_v = 0;
 static volatile bool active = false, want_press = false, want_release = false, want_tap = false, want_leave = false;
+static volatile bool want_wake = false;  // the wake word was heard: listen as soon as the connection is ready
+static volatile uint32_t wake_ms = 0;
 static volatile bool connecting = false;
 static volatile bool chat_open = false;  // talk=chat: the mic opens again after every answer until it is closed
 static String heard, said, act_code, err_text;
@@ -258,6 +261,13 @@ static int post(const String &url, const String &body, String &resp)
   addHeaders(http);
   int code = http.POST(body);
   resp = code > 0 ? http.getString() : HTTPClient::errorToString(code);
+  if (code < 0 && url.startsWith("https://")) {  // the TLS side of a failed connection, and the memory it had
+    char err[100] = "";
+    int e = tls.lastError(err, sizeof(err));
+    Serial.printf("assistant: %s: tls %d %s, internal free %u, largest %u\n", resp.c_str(), e, err,
+                  (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+                  (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+  }
   http.end();
   return code;
 }
@@ -931,6 +941,7 @@ static void flushQueue()
 
 static void startListening(bool by_ear, bool barge = false)
 {
+  Wake_Release();
   relisten = false;
   int spoke_gain = speakGain();
   if (st == AssistState::Speaking) {
@@ -1059,7 +1070,7 @@ static void assistTask(void *)
     bool online = WiFi.status() == WL_CONNECTED;
     if (want_leave) {
       want_leave = false;
-      want_press = want_release = want_tap = false;
+      want_press = want_release = want_tap = want_wake = false;
       chat_open = relisten = false;
       if (st == AssistState::Listening) stopListening(false);
       if (st == AssistState::Speaking || st == AssistState::Thinking) {
@@ -1108,6 +1119,21 @@ static void assistTask(void *)
         startListening(true);
       } else if (st == AssistState::Error) {
         setState(have_conn ? AssistState::Ready : AssistState::Off);
+      }
+    }
+    if (want_wake) {  // as a tap would, whatever press= says; waits for the connection on the first visit
+      if (Wake_Chiming()) {
+        // the chime plays on the speaker: the mic opens after it
+      } else if (st == AssistState::Ready && have_conn) {
+        want_wake = false;
+        chat_open = settings::assistChat();
+        chat_end = false;
+        startListening(true);
+      } else if (st == AssistState::Error && millis() - wake_ms < 1000) {
+        setState(have_conn ? AssistState::Ready : AssistState::Off);  // retry, as a tap would
+      } else if (st == AssistState::Activate || st == AssistState::Error || st == AssistState::Listening ||
+                 millis() - wake_ms > 15000) {
+        want_wake = false;
       }
     }
     // connection details from the OTA address
@@ -1275,6 +1301,11 @@ void Assistant_Leave()
 void Assistant_PressStart() { want_press = true; }
 void Assistant_PressEnd() { want_release = true; }
 void Assistant_Tap() { want_tap = true; }
+void Assistant_Wake()
+{
+  wake_ms = millis();
+  want_wake = true;
+}
 
 AssistState Assistant_State() { return st; }
 uint32_t Assistant_StateMs() { return st_ms; }

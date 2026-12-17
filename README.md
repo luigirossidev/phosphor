@@ -262,7 +262,10 @@ vendored in `libraries/`), [QRCode](https://github.com/ricmoo/qrcode) (MIT, vend
 [WebSockets](https://github.com/Links2004/arduinoWebSockets) for the assistant, Espressif's
 [esp-sr](https://github.com/espressif/esp-sr) from the ESP32 core (noise suppression, voice detector, echo canceller),
 the Espressif AXS15231B display and touch drivers
-(Apache-2.0) and [ESP Web Tools](https://esphome.github.io/esp-web-tools/) for the installer.
+(Apache-2.0), and for the wake word TensorFlow Lite Micro from the ESP32 core, the
+[microWakeWord](https://github.com/kahrendt/microWakeWord) model "Hey Jarvis" by Kevin Ahrendt (Apache-2.0, in
+`design/wake/`) and its audio front end [ESPMicroSpeechFeatures](https://github.com/kahrendt/ESPMicroSpeechFeatures)
+(Apache-2.0, vendored in `libraries/`) and [ESP Web Tools](https://esphome.github.io/esp-web-tools/) for the installer.
 
 The pictures behind the scenes in the C64-style, Amiga-style and 2600-style looks were generated with an AI image
 model (the prompts are in [`design/retro-proto/gen/`](design/retro-proto/gen)), then cut down to each machine's

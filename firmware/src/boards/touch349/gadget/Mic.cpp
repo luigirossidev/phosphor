@@ -2,6 +2,7 @@
 
 #include "Mic.h"
 #include "Radio.h"
+#include "Wake.h"
 #include <driver/i2c_master.h>
 #include <driver/i2s_std.h>
 #include <driver/i2s_tdm.h>
@@ -133,7 +134,7 @@ static void adcSleep()
   adcWrite(0x01, 0x3F);
 }
 
-bool Mic_Start(int gain_db, String *note)
+bool Mic_Start(int gain_db, String *note, bool small_dma)
 {
   if (rx) return true;
   if (!bus || Mic_Address() < 0) {
@@ -145,8 +146,8 @@ bool Mic_Start(int gain_db, String *note)
     return false;
   }
   i2s_chan_config_t chan = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_1, I2S_ROLE_MASTER);
-  chan.dma_desc_num = 10;
-  chan.dma_frame_num = 240;  // 10 x 15 ms of headroom (a WebSocket write can stall a moment)
+  chan.dma_desc_num = small_dma ? 4 : 10;
+  chan.dma_frame_num = small_dma ? 160 : 240;  // 10 x 15 ms of headroom (a WebSocket write can stall a moment)
   if (i2s_new_channel(&chan, nullptr, &rx) != ESP_OK) {
     rx = nullptr;
     if (note) *note = "i2s_new_channel failed";
@@ -289,6 +290,7 @@ static void dxFree()
 
 bool Mic_DuplexStart(int gain_db, int ref_gain_db, String *note)
 {
+  Wake_Release();
   if (!dx_mx) dx_mx = xSemaphoreCreateMutex();
   xSemaphoreTake(dx_mx, portMAX_DELAY);
   if (dx_tx) {

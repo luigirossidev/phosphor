@@ -123,6 +123,9 @@ button.warn:hover { border-color: var(--hot); color: var(--hot); }
       <div class="seg" id="talk"><button data-v="single" id="t-talk-single">One question</button><button data-v="chat" id="t-talk-chat">Chat</button></div></div>
     <div class="shrink" style="margin-bottom:14px"><label id="t-press">To start</label>
       <div class="seg" id="press"><button data-v="hold" id="t-press-hold">Hold the screen</button><button data-v="tap" id="t-press-tap">Tap</button></div></div>
+    <div class="shrink" style="margin-bottom:14px"><label id="t-wake">Wake word ("Hey Jarvis")</label>
+      <div class="seg" id="wake"><button data-v="off" id="t-wake-off">Off</button><button data-v="on" id="t-wake-on">On</button></div></div>
+    <p class="hint" id="t-wake-hint">On: say the wake word from any page and the assistant listens. The microphone stays on; it pauses while the radio or another sound plays.</p>
     <p class="hint" id="t-talk-hint">One question: it answers, then waits for you. Chat: after every answer it listens again, until you tap, say goodbye or stay silent for 20 seconds. With a tap it answers when you pause; holding, it answers when you let go (in a chat, holding only opens it).</p>
     <label id="t-ota">Server (xiaozhi OTA address)</label>
     <div class="row"><input id="ota" type="url" placeholder="https://api.tenclass.net/xiaozhi/ota/"><button class="shrink" id="ota-def">xiaozhi.me</button></div>
@@ -175,7 +178,7 @@ button.warn:hover { border-color: var(--hot); color: var(--hot); }
 
 <script>
 const $ = s => document.querySelector(s);
-let S = { city: '', lat: 0, lon: 0, lang: 'en', h24: '1', unit: 'c', night: '0', saver: '0', days: '', hide: '', assist: 'kitt', talk: 'single', press: 'hold', ota: '', focus: 25, short: 5, long: 15, groups: [], stations: [] };
+let S = { city: '', lat: 0, lon: 0, lang: 'en', h24: '1', unit: 'c', night: '0', saver: '0', days: '', hide: '', assist: 'kitt', talk: 'single', press: 'hold', wake: 'off', ota: '', focus: 25, short: 5, long: 15, groups: [], stations: [] };
 
 const TR = {
   't-title': 'Ayarlar', 't-sub': 'Kaydet’e basınca cihazda hemen geçerli olur.', 't-loc': 'Konum', 't-now': 'Hava ve saat:',
@@ -184,7 +187,7 @@ const TR = {
   't-pages': 'Sayfalar', 't-pages-hint': 'Cihazda kaydırarak gezdiğin sayfalar. İstemediklerinin işaretini kaldır; saat ve bu ayar sayfası hep kalır.', 't-pomo': 'Odak sayacı (dakika)', 't-focus': 'Odak',
   't-short': 'Kısa mola', 't-long': 'Uzun mola', 't-radio': 'Radyo',
   't-radio-hint': 'Her grup radyo ekranında bir buton (en çok 7). Aynı butona tekrar dokununca gruptaki sonraki istasyona geçer.',
-  't-assist': 'Asistan', 't-assist-look': 'Görünüm', 't-talk': 'Konuşma', 't-talk-single': 'Tek soru', 't-talk-chat': 'Sohbet', 't-press': 'Başlatmak için', 't-press-hold': 'Ekrana basılı tut', 't-press-tap': 'Dokun', 't-talk-hint': 'Tek soru: cevap verir, sonra seni bekler. Sohbet: her cevaptan sonra yeniden dinler; dokununca, hoşça kal deyince ya da 20 saniye sessiz kalınca biter. Dokunarak başlarsan durduğunda cevap verir; basılı tutarsan bırakınca (sohbette basılı tutmak sadece başlatır).', 't-ota': 'Sunucu (xiaozhi OTA adresi)', 't-ota-hint': 'İlk seferde cihaz 6 haneli bir kod gösterir: cihazı bağlamak için xiaozhi.me’de (ya da kendi sunucunda) gir. Açık kaynak bir xiaozhi sunucusu da olur: OTA adresini buraya yaz.',
+  't-assist': 'Asistan', 't-assist-look': 'Görünüm', 't-talk': 'Konuşma', 't-talk-single': 'Tek soru', 't-talk-chat': 'Sohbet', 't-press': 'Başlatmak için', 't-press-hold': 'Ekrana basılı tut', 't-press-tap': 'Dokun', 't-wake': 'Uyandırma sözcüğü ("Hey Jarvis")', 't-wake-off': 'Kapalı', 't-wake-on': 'Açık', 't-wake-hint': 'Açık: herhangi bir sayfada uyandırma sözcüğünü söyle, asistan dinler. Mikrofon açık kalır; radyo ya da başka bir ses çalarken durur.', 't-talk-hint': 'Tek soru: cevap verir, sonra seni bekler. Sohbet: her cevaptan sonra yeniden dinler; dokununca, hoşça kal deyince ya da 20 saniye sessiz kalınca biter. Dokunarak başlarsan durduğunda cevap verir; basılı tutarsan bırakınca (sohbette basılı tutmak sadece başlatır).', 't-ota': 'Sunucu (xiaozhi OTA adresi)', 't-ota-hint': 'İlk seferde cihaz 6 haneli bir kod gösterir: cihazı bağlamak için xiaozhi.me’de (ya da kendi sunucunda) gir. Açık kaynak bir xiaozhi sunucusu da olur: OTA adresini buraya yaz.',
   't-st-name': 'Ad (16 harf)', 't-into': 'Eklenecek grup', 't-codec': 'Cihaz sadece MP3 ve AAC yayınları çalar. ? işaretli istasyonlar biçimini bildirmiyor: önce deneyin.'
 };
 const IT = {
@@ -194,7 +197,7 @@ const IT = {
   't-pages': 'Pagine', 't-pages-hint': 'Le pagine che scorri sul dispositivo. Togli la spunta a quelle che non vuoi; l’orologio e questa pagina di impostazioni restano sempre.', 't-pomo': 'Timer focus (minuti)', 't-focus': 'Focus',
   't-short': 'Pausa breve', 't-long': 'Pausa lunga', 't-radio': 'Radio',
   't-radio-hint': 'Ogni gruppo è un pulsante nella schermata radio (fino a 7). Toccando di nuovo un pulsante passi alla stazione successiva del gruppo.',
-  't-assist': 'Assistente', 't-assist-look': 'Aspetto', 't-talk': 'Conversazione', 't-talk-single': 'Una domanda', 't-talk-chat': 'Chat', 't-press': 'Per iniziare', 't-press-hold': 'Tieni premuto', 't-press-tap': 'Tocca', 't-talk-hint': 'Una domanda: risponde, poi aspetta te. Chat: dopo ogni risposta ascolta di nuovo, finché non tocchi lo schermo, lo saluti o resti in silenzio per 20 secondi. Con il tocco risponde quando fai una pausa; tenendo premuto, quando stacchi il dito (in chat tenere premuto serve solo ad aprirla).', 't-ota': 'Server (indirizzo OTA di xiaozhi)', 't-ota-hint': 'La prima volta il dispositivo mostra un codice di 6 cifre: inseriscilo su xiaozhi.me (o sul tuo server) per collegarlo. Va bene anche un server xiaozhi open source: scrivi qui il suo indirizzo OTA.',
+  't-assist': 'Assistente', 't-assist-look': 'Aspetto', 't-talk': 'Conversazione', 't-talk-single': 'Una domanda', 't-talk-chat': 'Chat', 't-press': 'Per iniziare', 't-press-hold': 'Tieni premuto', 't-press-tap': 'Tocca', 't-wake': 'Parola di attivazione ("Hey Jarvis")', 't-wake-off': 'Spenta', 't-wake-on': 'Accesa', 't-wake-hint': 'Accesa: di’ la parola di attivazione da qualsiasi pagina e l’assistente ascolta. Il microfono resta acceso; si ferma mentre suonano la radio o altri suoni.', 't-talk-hint': 'Una domanda: risponde, poi aspetta te. Chat: dopo ogni risposta ascolta di nuovo, finché non tocchi lo schermo, lo saluti o resti in silenzio per 20 secondi. Con il tocco risponde quando fai una pausa; tenendo premuto, quando stacchi il dito (in chat tenere premuto serve solo ad aprirla).', 't-ota': 'Server (indirizzo OTA di xiaozhi)', 't-ota-hint': 'La prima volta il dispositivo mostra un codice di 6 cifre: inseriscilo su xiaozhi.me (o sul tuo server) per collegarlo. Va bene anche un server xiaozhi open source: scrivi qui il suo indirizzo OTA.',
   't-st-name': 'Nome (16 lettere)', 't-into': 'Aggiungi al gruppo', 't-codec': 'Il dispositivo riproduce solo stream MP3 e AAC. Le stazioni con ? non dichiarano il formato: provale prima.'
 };
 const EN = {};
@@ -224,7 +227,7 @@ function parse(text) {
   return s;
 }
 function serialize() {
-  let t = `city=${S.city}\nlat=${S.lat}\nlon=${S.lon}\nlang=${S.lang}\nh24=${S.h24}\nunit=${S.unit}\nnight=${S.night || 0}\nsaver=${S.saver || 0}\ndays=${S.days || ''}\nhide=${S.hide || ''}\nfocus=${$('#focus').value}\nshort=${$('#short').value}\nlong=${$('#long').value}\nassist=${S.assist || 'kitt'}\ntalk=${S.talk || 'single'}\npress=${S.press || 'hold'}\nota=${$('#ota').value.trim() || 'https://api.tenclass.net/xiaozhi/ota/'}\n`;
+  let t = `city=${S.city}\nlat=${S.lat}\nlon=${S.lon}\nlang=${S.lang}\nh24=${S.h24}\nunit=${S.unit}\nnight=${S.night || 0}\nsaver=${S.saver || 0}\ndays=${S.days || ''}\nhide=${S.hide || ''}\nfocus=${$('#focus').value}\nshort=${$('#short').value}\nlong=${$('#long').value}\nassist=${S.assist || 'kitt'}\ntalk=${S.talk || 'single'}\npress=${S.press || 'hold'}\nwake=${S.wake || 'off'}\nota=${$('#ota').value.trim() || 'https://api.tenclass.net/xiaozhi/ota/'}\n`;
   S.groups.forEach(g => t += `group=${g.key}|${g.name}\n`);
   S.stations.forEach(s => t += `station=${s.g}|${s.name}|${s.url}\n`);
   return t;
@@ -258,6 +261,7 @@ function render() {
   seg('assist', S.assist || 'kitt', v => { S.assist = v; render(); dirty(); });
   seg('talk', S.talk || 'single', v => { S.talk = v; render(); dirty(); });
   seg('press', S.press || 'hold', v => { S.press = v; render(); dirty(); });
+  seg('wake', S.wake || 'off', v => { S.wake = v; render(); dirty(); });
   if (document.activeElement !== $('#ota')) $('#ota').value = S.ota || '';
   seg('saver', String(S.saver || '0'), v => { S.saver = v; render(); dirty(); });
   renderDays();

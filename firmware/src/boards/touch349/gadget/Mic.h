@@ -15,7 +15,7 @@ void Mic_Begin(I2cMasterBus *bus);
 int Mic_Address();
 // Starts the ADC and the I2S1 channel. gain_db: 0..37 (rounded to the ADC's steps). note gets the chip id and a register
 // dump (for /diag). False if the radio is on, there is no ADC or I2S fails.
-bool Mic_Start(int gain_db = 30, String *note = nullptr);
+bool Mic_Start(int gain_db = 30, String *note = nullptr, bool small_dma = false);  // small: 4 x 10 ms of DMA (2.5 KB internal)
 bool Mic_Running();
 // Reads up to frames stereo frames (L, R interleaved); returns how many came within timeout_ms.
 int Mic_ReadStereo(int16_t *lr, int frames, uint32_t timeout_ms);

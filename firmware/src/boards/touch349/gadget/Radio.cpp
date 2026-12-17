@@ -2,6 +2,7 @@
 
 #include "Radio.h"
 #include "Mic.h"
+#include "Wake.h"
 #include <Audio.h>
 #include <math.h>
 
@@ -370,6 +371,7 @@ static void beepMix(int16_t *stereo, int frames, bool replace)
 
 void Radio_Beep(int hz, int ms, int count, int gap_ms)
 {
+  Wake_Release();  // the speaker shares its clock pins with the mic
   portENTER_CRITICAL(&beep_mux);
   beep_hz = hz;
   beep_on_frames = ms * 48;
@@ -557,6 +559,7 @@ void Radio_ReclaimPins()
 
 void Radio_Play(int idx)
 {
+  Wake_Release();
   if (idx < 0 || idx >= settings::stationCount()) {
     return;
   }
@@ -569,6 +572,7 @@ void Radio_Play(int idx)
 
 void Radio_PlayUrl(const char *url)
 {
+  Wake_Release();
   strlcpy(want_url, url, sizeof(want_url));
   want_station = -1;
   want_on = true;
@@ -665,6 +669,7 @@ void Radio_Trace(int8_t out[RADIO_TRACE])
 
 bool Radio_PcmBegin()
 {
+  Wake_Release();
   if (!ready) return false;
   if (want_on || rstate != RadioState::Off) {
     Radio_Stop();

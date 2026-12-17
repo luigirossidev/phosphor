@@ -77,6 +77,7 @@ int longMin();
 bool assistBot();
 bool assistChat();  // talk=chat
 bool assistTap();   // press=tap
+bool assistWake();  // wake=on: the wake word starts the assistant from any page
 String assistOta();
 
 int groupCount();

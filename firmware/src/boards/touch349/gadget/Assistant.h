@@ -29,6 +29,7 @@ void Assistant_Leave();
 void Assistant_PressStart();
 void Assistant_PressEnd();
 void Assistant_Tap();
+void Assistant_Wake();  // the wake word: start listening as a tap does, once the page is up and connected
 
 AssistState Assistant_State();
 uint32_t Assistant_StateMs();  // millis() when the state began
