@@ -1279,6 +1279,15 @@ void Gadget_Tick(const DateTime &now)
   }
   wakeTick();
   Wake_SetBusy(state.mode == Mode::Assistant);
+  {  // the microphone in the corner: shown while the wake word is on, but not on the assistant's own page
+    static int shown = -1;
+    int mic = !settings::assistWake() || state.mode == Mode::Assistant ? 0 : Wake_Listening() ? 1 : 2;
+    if (mic != shown) {
+      shown = mic;
+      state.dirty = true;  // a new frame carries the change
+    }
+    board().setMicIndicator(mic);  // also follows a theme change
+  }
   static Mode was = Mode::Info;  // the assistant works while its page is shown
   if (state.mode != was) {
     if (was == Mode::Assistant) {
@@ -1675,7 +1684,15 @@ String Gadget_Command(const String &name, const String &arg)
     }
     return "{\"hints_seen\":" + String(hints_seen) + "}";
   }
-  if (name == "wake") return Wake_Command(arg);  // "" | sim | log1 | log0 | gain<n> | cut<n>
+  if (name == "wake") {  // "" | sim | chime | log1 | log0 | gain<n> | cut<n> | notice (the BOOT key's notice, 4 s)
+    if (arg == "notice")
+      board().setOverlayNotice(settings::assistWake() ? L("Wake word: on", "Uyandırma sözcüğü: açık", "Parola di attivazione: accesa")
+                                                      : L("Wake word: off", "Uyandırma sözcüğü: kapalı", "Parola di attivazione: spenta"),
+                               settings::assistWake() ? L("Let go: off · hold 5 s: Wi-Fi reset", "Bırak: kapat · 5 sn: Wi-Fi sıfırla", "Rilascia: spegni · 5 s: reset Wi-Fi")
+                                                      : L("Let go: on · hold 5 s: Wi-Fi reset", "Bırak: aç · 5 sn: Wi-Fi sıfırla", "Rilascia: accendi · 5 s: reset Wi-Fi"),
+                               false, 4000);
+    return Wake_Command(arg);
+  }
   if (name == "assist") {  // press | release | tap (push to talk without a finger); answers the assistant state
     if (arg == "press") Assistant_PressStart();
     else if (arg == "release") Assistant_PressEnd();

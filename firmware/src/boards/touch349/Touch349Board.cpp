@@ -6,6 +6,7 @@
 #include "Touch349Board.h"
 #include "gadget/Apps.h"
 #include "gadget/Settings.h"
+#include "gadget/Wake.h"
 #include <Preferences.h>
 #include <driver/gpio.h>
 #include <driver/ledc.h>
@@ -65,6 +66,7 @@
 #define BUTTON_DEBOUNCE_MS 30
 #define POWER_OFF_HOLD_MS 3000
 #define WIFI_RESET_HOLD_MS 5000
+#define WAKE_TOGGLE_HOLD_MS 1500  // BOOT let go between this and the Wi-Fi reset: wake word on/off
 #define LEVEL_SHOW_MS 1500
 
 Touch349Board::Touch349Board()
@@ -477,7 +479,10 @@ void Touch349Board::show(const uint16_t *landscape)
     return;
   }
   const uint16_t *out = landscape;
-  if (level_until_ms_ && scratch_) {
+  if ((notice_hold_ || notice_until_ms_) && scratch_) {
+    drawNoticeOverlay(landscape);
+    out = scratch_;
+  } else if (level_until_ms_ && scratch_) {
     drawLevelOverlay(landscape);
     out = scratch_;
   }
@@ -500,6 +505,12 @@ bool Touch349Board::snapshot(uint8_t *out)
     return false;
   }
   memcpy(out, shown_, frameBytes());
+  if (mic_state_) {  // as on the panel
+    uint16_t *px = (uint16_t *)out;
+    for (int y = 0; y < MIC_H; y++)
+      for (int x = 0; x < MIC_W; x++)
+        if (mic_mask_[y] >> x & 1) px[y * WIDTH + x] = mic_px_[y][x];
+  }
   return true;
 }
 
@@ -529,6 +540,15 @@ void Touch349Board::push(const uint16_t *landscape)
       for (int i = 0; i < CHUNK_ROWS; i++) {
         uint16_t px = src[i];
         dst[i * NATIVE_W] = SWAP_BYTES ? __builtin_bswap16(px) : px;
+      }
+    }
+    if (x0 == 0 && mic_state_) {  // the wake word's microphone, over the picture
+      for (int y = 0; y < MIC_H; y++) {
+        for (int x = 0; x < MIC_W; x++) {
+          if (!(mic_mask_[y] >> x & 1)) continue;
+          uint16_t px = mic_px_[y][x];
+          buf[x * NATIVE_W + (NATIVE_W - 1 - y)] = SWAP_BYTES ? __builtin_bswap16(px) : px;
+        }
       }
     }
     esp_lcd_panel_draw_bitmap(panel_, 0, x0, NATIVE_W, x0 + CHUNK_ROWS, buf);
@@ -681,17 +701,37 @@ void Touch349Board::checkButtons(uint32_t now_ms)
       boot_down_ms_ = now_ms;
       boot_held_ = false;
     }
+    if (!boot_held_ && !boot_mid_ && now_ms - boot_down_ms_ >= WAKE_TOGGLE_HOLD_MS) {
+      boot_mid_ = true;  // tell what letting go does now, over the page while the key is held
+      setDisplayOn(true);
+      setOverlayNotice(settings::assistWake() ? L("Wake word: on", "Uyandırma sözcüğü: açık", "Parola di attivazione: accesa")
+                                              : L("Wake word: off", "Uyandırma sözcüğü: kapalı", "Parola di attivazione: spenta"),
+                       settings::assistWake() ? L("Let go: off · hold 5 s: Wi-Fi reset", "Bırak: kapat · 5 sn: Wi-Fi sıfırla", "Rilascia: spegni · 5 s: reset Wi-Fi")
+                                              : L("Let go: on · hold 5 s: Wi-Fi reset", "Bırak: aç · 5 sn: Wi-Fi sıfırla", "Rilascia: accendi · 5 s: reset Wi-Fi"),
+                       true, 0);
+    }
     if (!boot_held_ && now_ms - boot_down_ms_ >= WIFI_RESET_HOLD_MS) {
       boot_held_ = true;
+      notice_hold_ = false;
+      notice_until_ms_ = 0;
       setDisplayOn(true);
       showNotice(L("Resetting Wi-Fi", "Wi-Fi sıfırlanıyor", "Reset del Wi-Fi"), L("The setup network will open", "Kurulum ağı açılacak", "Si aprirà la rete di setup"));
       delay(1500);
       Net_ResetWifi();
     }
   } else if (boot_down_ms_) {
-    bool tap = !boot_held_ && now_ms - boot_down_ms_ > BUTTON_DEBOUNCE_MS;
+    bool mid = boot_mid_ && !boot_held_;
+    bool tap = !boot_held_ && !boot_mid_ && now_ms - boot_down_ms_ > BUTTON_DEBOUNCE_MS;
     boot_down_ms_ = 0;
-    if (tap && Gadget_ButtonPressed()) {
+    boot_mid_ = false;
+    if (mid) {
+      bool on = Wake_Toggle();
+      setOverlayNotice(on ? L("Wake word: on", "Uyandırma sözcüğü: açık", "Parola di attivazione: accesa")
+                          : L("Wake word: off", "Uyandırma sözcüğü: kapalı", "Parola di attivazione: spenta"),
+                       on ? L("Say \"Hey Jarvis\" from any page", "Herhangi bir sayfada \"Hey Jarvis\" de", "Di' \"Hey Jarvis\" da ogni pagina")
+                          : L("The microphone is off", "Mikrofon kapalı", "Il microfono è spento"),
+                       false, 1500);
+    } else if (tap && Gadget_ButtonPressed()) {
       // stopped the alarm
     } else if (tap && display_on_) {
       stepBrightness();
@@ -706,6 +746,10 @@ bool Touch349Board::keyDown()
 {
   uint32_t now_ms = millis();
   checkButtons(now_ms);
+  if (notice_until_ms_ && !notice_hold_ && (int32_t)(now_ms - notice_until_ms_) > 0) {
+    notice_until_ms_ = 0;
+    state.dirty = true;  // notice gone: the page alone again
+  }
   if (level_until_ms_ && (int32_t)(now_ms - level_until_ms_) > 0) {
     level_until_ms_ = 0;
     state.dirty = true;  // overlay gone: redraw what is under it

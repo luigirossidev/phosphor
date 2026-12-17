@@ -329,6 +329,13 @@ bool Wake_TakeHit()
 bool Wake_Listening() { return listening; }
 bool Wake_Chiming() { return chiming; }
 
+bool Wake_Toggle()
+{
+  String err;
+  settings::apply(settings::assistWake() ? "wake=off\n" : "wake=on\n", err);
+  return settings::assistWake();
+}
+
 String Wake_Command(const String &arg)
 {
   if (arg == "sim") {

@@ -16,6 +16,7 @@ void Wake_Release();
 void Wake_SetBusy(bool busy);
 bool Wake_TakeHit();
 bool Wake_Listening();
+bool Wake_Toggle();  // the BOOT key: wake word on <-> off, saved in the settings; returns the new state
 bool Wake_Chiming();  // the chime after a hit is playing (the assistant waits for it before opening the mic)
 // For HTTP /cmd wake: "" = state; "sim" = act as if heard; "log1"/"log0" = probabilities on the serial port;
 // "chime" = play the chime (when not listening); "gain<1..8>" = mic gain; "cut<50..99>" = detection threshold in percent (until restart).

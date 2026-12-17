@@ -11,6 +11,7 @@
 #include "gadget/Settings.h"
 #include "gadget/Vfd.h"
 #include "gadget/BootLogo.h"
+#include "gadget/Px.h"
 
 static constexpr int W = Touch349Board::WIDTH;
 static constexpr int H = Touch349Board::HEIGHT;
@@ -243,6 +244,35 @@ void Touch349Board::drawLevelOverlay(const uint16_t *under)
   page_.paint(scratch_, INK);
 }
 
+void Touch349Board::setOverlayNotice(const char *title, const char *line, bool hold, uint32_t show_ms)
+{
+  strlcpy(notice_title_, title, sizeof(notice_title_));
+  strlcpy(notice_line_, line, sizeof(notice_line_));
+  notice_hold_ = hold;
+  notice_until_ms_ = hold ? 1 : millis() + show_ms;
+  if (display_on_) render(now());  // on screen now; the page's own frames keep it there
+}
+
+// The notice in the current theme's look: the picture sinks into the theme's ground, then the title in the main ink
+// and the line under it in the secondary one, in the theme's font (VFD dots and glow, or the retro machines' type),
+// as large as fits. Drawn with the page kit into scratch_, the page's canvas stays as it is.
+void Touch349Board::drawNoticeOverlay(const uint16_t *under)
+{
+  const int n = W * H;
+  for (int i = 0; i < n; i++) scratch_[i] = mix565(under[i], vfd::BG, 248);  // a trace of the page stays
+  vfd::begin(scratch_);
+  auto fit = [](const char *s, int p) {
+    while (p > 1 && vfd::textWidth(s, p) > vfd::W - 24) p--;
+    return p;
+  };
+  int pt = fit(notice_title_, 3), pl = fit(notice_line_, 2);
+  const int fh = vfd::style().font->h;  // 7 rows in the VFD font, 8 in the retro ones
+  int th = fh * pt, lh = fh * pl, gap = 18, top = (vfd::H - th - gap - lh) / 2;
+  vfd::text(notice_title_, (vfd::W - vfd::textWidth(notice_title_, pt)) / 2, top, pt, max(1, pt - 1), vfd::LIT_INK);
+  vfd::text(notice_line_, (vfd::W - vfd::textWidth(notice_line_, pl)) / 2, top + th + gap, pl, pl, vfd::DIM_INK);  // full dots: small text, as on the pages
+  vfd::begin(canvas_);
+}
+
 static int qr_x, qr_y, qr_box;
 
 static void drawQr(esp_qrcode_handle_t qrcode)
@@ -339,6 +369,45 @@ void Touch349Board::showBoot()
 
   vfd::setStyle(saved);
   pushCanvas();
+}
+
+// Red in every theme, with a one-pixel outline in the theme's ground so it reads on any picture (the lava, the sea).
+// Listening: the microphone and a line under it. Paused: a dark microphone struck through.
+void Touch349Board::setMicIndicator(int state)
+{
+  if (state == mic_state_ && vfd::BG == mic_bg_) return;
+  static const char *const MIC[] = { ".###.", ".###.", ".###.", ".###.", "#.#.#", "#...#", ".###.", "..#..", ".###." };
+  const uint16_t RED = px::rgb(255, 40, 30), DARK = px::rgb(110, 12, 8);
+  uint16_t ink[MIC_H][MIC_W] = {};
+  bool on[MIC_H][MIC_W] = {};
+  auto dot = [&](int x, int y, uint16_t c) {
+    if (x < 1 || y < 1 || x >= MIC_W - 1 || y >= MIC_H - 1) return;
+    ink[y][x] = c;
+    on[y][x] = true;
+  };
+  for (int j = 0; j < 9; j++)
+    for (int i = 0; i < 5; i++)
+      if (MIC[j][i] == '#') dot(3 + i, 2 + j, state == 1 ? RED : DARK);
+  if (state == 1) {
+    for (int i = 0; i < 3; i++) dot(4 + i, 13, RED);
+  } else {
+    for (int k = 0; k <= 9; k++) dot(2 + k * 7 / 9, 2 + k, RED);  // the stroke, top left to bottom right
+  }
+  memset(mic_mask_, 0, sizeof(mic_mask_));
+  for (int y = 0; y < MIC_H; y++)
+    for (int x = 0; x < MIC_W; x++) {
+      bool edge = false;
+      for (int b = -1; b <= 1 && !edge; b++)
+        for (int a = -1; a <= 1 && !edge; a++) {
+          int xx = x + a, yy = y + b;
+          edge = xx >= 0 && yy >= 0 && xx < MIC_W && yy < MIC_H && on[yy][xx];
+        }
+      if (!edge) continue;
+      mic_px_[y][x] = on[y][x] ? ink[y][x] : vfd::BG;
+      mic_mask_[y] |= 1 << x;
+    }
+  mic_bg_ = vfd::BG;
+  mic_state_ = state;
 }
 
 #endif  // BOARD_TOUCH349

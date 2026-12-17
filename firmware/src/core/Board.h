@@ -65,6 +65,10 @@ class Board {
   // Screen off/on without cutting power (backlight dark, nothing drawn). displayOn() is -1 without a control.
   virtual void setDisplayOn(bool on) {}
   virtual int displayOn() const { return -1; }
+  // The wake word's microphone in the top left corner, over every page: 0 = none, 1 = listening, 2 = paused.
+  virtual void setMicIndicator(int state) {}
+  // A two-line notice over the page, in the page's look: kept while hold is set, else for show_ms.
+  virtual void setOverlayNotice(const char *title, const char *line, bool hold, uint32_t show_ms) {}
 
   // A board that runs its own pages with touch navigation (the 3.49 bar as a desk gadget): home is the clock, the
   // board turns touches into page changes itself (keyDown() stays false), tick() runs every loop, and animated pages

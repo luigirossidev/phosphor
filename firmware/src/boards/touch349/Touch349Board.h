@@ -7,7 +7,8 @@
 //
 // The bar runs as the retro desk gadget (gadget/Gadget.h): swipe left/right = page, swipe up/down = volume, taps act on
 // the page. The two buttons on the back are the board's own: PWR (GPIO16) tap = screen off/on, hold 3 s = power off on
-// battery; BOOT (GPIO0) tap = next brightness step, hold 5 s = Wi-Fi reset; RESET restarts. Either button first stops a
+// battery; BOOT (GPIO0) tap = next brightness step, let go after
+// 1.5..5 s = wake word on/off, hold 5 s = Wi-Fi reset; RESET restarts. Either button first stops a
 // ringing alarm. Touch never resets Wi-Fi: a palm resting on the glass must not wipe the setup.
 
 #include "gadget/Settings.h"
@@ -57,6 +58,7 @@ class Touch349Board : public Board {
   void showSetup(const char *ap_name) override;
   void showNotice(const char *title, const char *line) override;
   void showBoot() override;
+  void setMicIndicator(int state) override;
 
   DateTime now() override;
   void setTime(const DateTime &t) override;
@@ -124,6 +126,13 @@ class Touch349Board : public Board {
   uint16_t *dma_[2] = {};       // two chunks of native rows, internal RAM for DMA, used in turn
   uint16_t *canvas_ = nullptr;  // pages drawn on the board, PSRAM
   uint16_t *scratch_ = nullptr; // picture with the overlay on it, PSRAM
+  // The wake word's microphone (Touch349Ui.cpp): a small patch laid into the panel's buffer as the frame goes out, so
+  // the pages' own canvas never holds it. Bit x of mask_ row y = pixel (x, y) of the patch is drawn.
+  static constexpr int MIC_W = 12, MIC_H = 16;
+  volatile int mic_state_ = 0;
+  uint16_t mic_bg_ = 0;
+  uint16_t mic_px_[MIC_H][MIC_W] = {};
+  uint16_t mic_mask_[MIC_H] = {};
   uint16_t *anim_ = nullptr;    // transition frames, PSRAM
   const uint16_t *shown_ = nullptr;  // what the panel shows now (for /screen and the power-off transition)
   U8g2Canvas page_;
@@ -138,12 +147,19 @@ class Touch349Board : public Board {
   bool display_on_ = true;
   bool unfold_next_ = true;      // the next picture comes in with the power-on transition (also at boot)
   uint32_t level_until_ms_ = 0;  // brightness overlay on screen until then
+  // A two-line notice over the page in the theme's look (the wake word key): while hold is set, or until the time.
+  void drawNoticeOverlay(const uint16_t *under);
+  void setOverlayNotice(const char *title, const char *line, bool hold, uint32_t show_ms) override;
+  char notice_title_[64] = "", notice_line_[80] = "";
+  bool notice_hold_ = false;
+  uint32_t notice_until_ms_ = 0;
   int level_dir_ = -1;           // BOOT walks the levels down to the dimmest, then back up
 
   uint32_t pwr_down_ms_ = 0;
   uint32_t boot_down_ms_ = 0;
   bool pwr_held_ = false;   // long press already acted, ignore the release
   bool boot_held_ = false;
+  bool boot_mid_ = false;  // held past WAKE_TOGGLE_HOLD_MS: letting go turns the wake word on or off
   bool pwr_armed_ = false;  // PWR still down from switching the board on: wait for its release first
   uint32_t power_off_ms_ = 0;  // blocks touch wake briefly after powerOff so a stray touch cannot re-latch
 

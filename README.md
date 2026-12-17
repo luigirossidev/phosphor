@@ -68,6 +68,10 @@ have it run the board. It answers in your language (English, Turkish or Italian,
 - **Voice commands:** radio (play a station or a genre, stop), volume, alarm (set, repeat, snooze, on or off), countdown
   timer, theme, and any page ("show the aquarium"). Tap **i** on the page for a guide of phrases.
 - **Two looks:** a KITT-style voice box or a little bot.
+- **Wake word (prototype):** turn it on in the settings, or hold BOOT for 2 seconds, and say "Hey Jarvis" from any page:
+  a chime, the assistant listens, and the board goes back to the page you were on when the chat ends. A small red
+  microphone in the top left corner shows it is listening; struck through, it is paused (it steps aside while the radio
+  or another sound plays). The model runs on the board ([microWakeWord](https://github.com/kahrendt/microWakeWord)).
 
 Noise suppression and the voice detector (Espressif's [esp-sr](https://github.com/espressif/esp-sr), WebRTC parts) and
 the echo canceller run on the board; the speech recognition and the answers come from the server.
@@ -174,7 +178,8 @@ Settings are stored on the board and survive restarts and updates (a reinstall w
 **Touch:** swipe left for the next page, right for the previous one, up or down for the volume; taps work the page's
 own buttons. Hold on the clock to switch the alarm on or off, hold on a timer to reset it. **Settings > Help** on the
 board lists every gesture. Back buttons: PWR turns the screen off and on (hold 3 s on battery to power off), BOOT
-changes brightness (hold 5 s to forget Wi-Fi and open the setup again), RESET restarts.
+changes brightness (hold 2 s and let go to turn the wake word on or off, hold 5 s to forget Wi-Fi and open the setup
+again), RESET restarts.
 
 <img src="docs/img/buttons.jpg" width="600" alt="The back edge of the board: the BOOT, PWR and RESET buttons on the left, the speaker in the middle">
 
