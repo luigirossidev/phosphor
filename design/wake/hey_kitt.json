@@ -1,0 +1,16 @@
+{
+  "type": "micro",
+  "wake_word": "Hey KITT / Ciao KITT",
+  "author": "Luigi Rossi",
+  "website": "https://github.com/luigirossidev/phosphor",
+  "model": "hey_kitt.tflite",
+  "trained_languages": ["en", "it"],
+  "version": 2,
+  "micro": {
+    "probability_cutoff": 0.90,
+    "feature_step_size": 10,
+    "sliding_window_size": 5,
+    "tensor_arena_size": 40000,
+    "minimum_esphome_version": "2024.7.0"
+  }
+}

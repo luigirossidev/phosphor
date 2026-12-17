@@ -68,10 +68,11 @@ have it run the board. It answers in your language (English, Turkish or Italian,
 - **Voice commands:** radio (play a station or a genre, stop), volume, alarm (set, repeat, snooze, on or off), countdown
   timer, theme, and any page ("show the aquarium"). Tap **i** on the page for a guide of phrases.
 - **Two looks:** a KITT-style voice box or a little bot.
-- **Wake word (prototype):** turn it on in the settings, or hold BOOT for 2 seconds, and say "Hey Jarvis" from any page:
-  a chime, the assistant listens, and the board goes back to the page you were on when the chat ends. A small red
-  microphone in the top left corner shows it is listening; struck through, it is paused (it steps aside while the radio
-  or another sound plays). The model runs on the board ([microWakeWord](https://github.com/kahrendt/microWakeWord)).
+- **Wake word (prototype):** turn it on in the settings, or hold BOOT for 2 seconds, and say "Hey KITT" or
+  "Ciao KITT" from any page: a chime, the assistant listens, and the board goes back to the page you were on when the
+  chat ends. A small red microphone in the top left corner shows it is listening; struck through, it is paused (it
+  steps aside while the radio or another sound plays). The model runs on the board
+  ([microWakeWord](https://github.com/kahrendt/microWakeWord)).
 
 Noise suppression and the voice detector (Espressif's [esp-sr](https://github.com/espressif/esp-sr), WebRTC parts) and
 the echo canceller run on the board; the speech recognition and the answers come from the server.
@@ -268,8 +269,9 @@ vendored in `libraries/`), [QRCode](https://github.com/ricmoo/qrcode) (MIT, vend
 [esp-sr](https://github.com/espressif/esp-sr) from the ESP32 core (noise suppression, voice detector, echo canceller),
 the Espressif AXS15231B display and touch drivers
 (Apache-2.0), and for the wake word TensorFlow Lite Micro from the ESP32 core, the
-[microWakeWord](https://github.com/kahrendt/microWakeWord) model "Hey Jarvis" by Kevin Ahrendt (Apache-2.0, in
-`design/wake/`) and its audio front end [ESPMicroSpeechFeatures](https://github.com/kahrendt/ESPMicroSpeechFeatures)
+[microWakeWord](https://github.com/kahrendt/microWakeWord) framework by Kevin Ahrendt (Apache-2.0), which trained the
+"Hey KITT / Ciao KITT" model in `design/wake/` (scripts in `tools/wake_train/`; its training data has mixed licenses, so
+the model is for personal, non-commercial use), and its audio front end [ESPMicroSpeechFeatures](https://github.com/kahrendt/ESPMicroSpeechFeatures)
 (Apache-2.0, vendored in `libraries/`) and [ESP Web Tools](https://esphome.github.io/esp-web-tools/) for the installer.
 
 The pictures behind the scenes in the C64-style, Amiga-style and 2600-style looks were generated with an AI image

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Turns a microWakeWord model (design/wake/<name>.tflite + its .json manifest) into
 firmware/src/boards/touch349/gadget/WakeModel.h:
-    python3 tools/wake_model.py hey_jarvis
+    python3 tools/wake_model.py hey_kitt
 """
 import json
 import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-name = sys.argv[1] if len(sys.argv) > 1 else "hey_jarvis"
+name = sys.argv[1] if len(sys.argv) > 1 else "hey_kitt"
 src = os.path.join(ROOT, "design", "wake", name)
 man = json.load(open(src + ".json"))
 data = open(src + ".tflite", "rb").read()

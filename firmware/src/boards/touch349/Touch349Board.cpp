@@ -728,7 +728,7 @@ void Touch349Board::checkButtons(uint32_t now_ms)
       bool on = Wake_Toggle();
       setOverlayNotice(on ? L("Wake word: on", "Uyandırma sözcüğü: açık", "Parola di attivazione: accesa")
                           : L("Wake word: off", "Uyandırma sözcüğü: kapalı", "Parola di attivazione: spenta"),
-                       on ? L("Say \"Hey Jarvis\" from any page", "Herhangi bir sayfada \"Hey Jarvis\" de", "Di' \"Hey Jarvis\" da ogni pagina")
+                       on ? L("Say \"Hey KITT\" from any page", "Herhangi bir sayfada \"Hey KITT\" de", "Di' \"Ciao KITT\" da ogni pagina")
                           : L("The microphone is off", "Mikrofon kapalı", "Il microfono è spento"),
                        false, 1500);
     } else if (tap && Gadget_ButtonPressed()) {
