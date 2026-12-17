@@ -9,6 +9,8 @@
 #include "../../core/net.h"
 
 #include "gadget/Settings.h"
+#include "gadget/Vfd.h"
+#include "gadget/BootLogo.h"
 
 static constexpr int W = Touch349Board::WIDTH;
 static constexpr int H = Touch349Board::HEIGHT;
@@ -309,6 +311,33 @@ void Touch349Board::showNotice(const char *title, const char *line)
   u8g2->setFont(u8g2_font_helvR12_te);
   drawCentered(118, line);
   u8g2->sendBuffer();
+  pushCanvas();
+}
+
+// FreeClock Wave in VFD dots, the Matese Makers logo in its own colors, and the Wi-Fi line. Always in the VFD look,
+// whatever the theme: the palette and the style are set here and put back after.
+void Touch349Board::showBoot()
+{
+  if (!canvas_) return;  // begin() ran out of memory
+  const vfd::Style saved = vfd::style();
+  vfd::setStyle(vfd::Style{});
+  const uint16_t BG = 0x0041, GHOST = 0x0904, HALO = 0x0248, LIT = 0x77BC, DIM = 0x44B1;  // vfd.cpp, VFD theme
+  vfd::clear(BG);
+
+  const char *title = "FREECLOCK WAVE";
+  vfd::Ink lit = { LIT, HALO, GHOST };
+  vfd::text(title, (vfd::W - vfd::textWidth(title, 4)) / 2, 22, 4, 3, lit);
+
+  const int lx = (vfd::W - BOOT_LOGO_W) / 2, ly = 72;
+  uint16_t *dst = vfd::canvas();
+  for (int y = 0; y < BOOT_LOGO_H; y++) {
+    memcpy(dst + (ly + y) * vfd::W + lx, BOOT_LOGO + y * BOOT_LOGO_W, BOOT_LOGO_W * sizeof(uint16_t));
+  }
+
+  const char *line = L("Connecting to Wi-Fi...", "Wi-Fi'ye bağlanılıyor...", "Connessione al wifi in corso...");
+  vfd::text(line, (vfd::W - vfd::textWidth(line, 2)) / 2, 142, 2, 2, vfd::Ink{ DIM });
+
+  vfd::setStyle(saved);
   pushCanvas();
 }
 

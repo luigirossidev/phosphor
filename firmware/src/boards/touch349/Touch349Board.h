@@ -56,6 +56,7 @@ class Touch349Board : public Board {
   void render(const DateTime &now) override;
   void showSetup(const char *ap_name) override;
   void showNotice(const char *title, const char *line) override;
+  void showBoot() override;
 
   DateTime now() override;
   void setTime(const DateTime &t) override;

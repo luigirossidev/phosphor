@@ -44,6 +44,8 @@ class Board {
   virtual void setInverted(bool on) {}
   virtual void showSetup(const char *ap_name) = 0;
   virtual void showNotice(const char *title, const char *line) = 0;
+  // The screen while the board starts up and joins Wi-Fi.
+  virtual void showBoot() { showNotice("Phosphor", "Connecting to Wi-Fi..."); }
 
   // Audio output, optional: 16-bit stereo frames at the rate given to audioStart(). The core runs the playback
   // loop (src/core/Audio.cpp); boards only move samples. There is no microphone support.

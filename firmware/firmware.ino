@@ -202,7 +202,7 @@ void setup()
   syncClockFromBuild();
   readSensors();
 
-  board().showNotice("Phosphor", "Connecting to Wi-Fi...");
+  board().showBoot();
   Net_Begin(false);
   // Audio starts in its own task: if a codec ever hangs, the screen, HTTP API and OTA keep working.
   xTaskCreatePinnedToCore(audioInitTask, "audio_init", 6144, nullptr, 3, nullptr, 0);
