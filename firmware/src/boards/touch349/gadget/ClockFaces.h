@@ -11,7 +11,6 @@ struct ClockFace {
   String weekday, short_weekday, calendar_date, period, alarm_time;
   bool alarm_on;
   int second;
-  String update;  // newer release tag ("v1.2.0") or empty: a small notice
   String alarm_label;  // how often the alarm rings ("EVERY DAY", "3 DAYS"), "SNOOZE", or "ALARM" while it is off
 };
 void ClockFaces_Draw(const ClockFace &face);

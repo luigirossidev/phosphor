@@ -33,7 +33,6 @@
 #include "Improv.h"
 #include "Watchdog.h"
 #include "state.h"
-#include "UpdateCheck.h"
 #ifdef BOARD_TOUCH349
 #include "../boards/touch349/gadget/Motion.h"
 #include "../boards/touch349/gadget/Diag.h"
@@ -205,8 +204,6 @@ static void sendStatus()
   char json[1024];
   static const char *MODE_NAMES[] = { "clock", "info", "message", "image", "aquarium", "aquarium-night", "radio", "weather", "timer", "snow", "fire", "sea", "study", "wave", "lava", "hourglass", "settings", "tools", "play", "app", "move", "assistant" };
   const char *mode = MODE_NAMES[(int)state.mode];
-  uint32_t uh0, uh1;
-  UpdateCheck_Heap(uh0, uh1);
   char knock[64] = "";
 #ifdef BOARD_TOUCH349
   // knock diagnostics: knocks since boot, and the biggest jump off the baseline (g) in the last ~4 s
@@ -215,12 +212,12 @@ static void sendStatus()
   snprintf(json, sizeof(json),
            "{\"name\":\"%s\",\"fw\":\"%s\",\"ip\":\"%s\",\"rssi\":%d,\"mode\":\"%s\","
            "\"temp_c\":%.2f,\"humidity\":%.1f,\"battery_v\":%.2f,\"battery_pct\":%d,\"charging\":%s,\"uptime_s\":%lu,"
-           "\"heap_free\":%u,\"psram_free\":%u,\"update\":\"%s\",\"update_heap\":[%u,%u],\"update_code\":%d,"
+           "\"heap_free\":%u,\"psram_free\":%u,"
            "\"model\":\"%s\",\"width\":%d,\"height\":%d,\"format\":\"%s\",\"speaker\":%s,\"volume\":%d,\"inverted\":%s,\"display\":%d,\"brightness\":%d,\"dim\":%d,\"reset\":\"%s\",\"board_rev\":\"%s\"%s}",
            state.name.c_str(), FW_VERSION, Net_Ip().c_str(), Net_Rssi(), mode,
            isnan(state.temp_c) ? 0.0 : state.temp_c, isnan(state.humi) ? 0.0 : state.humi, state.batt_v, state.batt_pct,
            state.charging ? "true" : "false",
-           (unsigned long)(millis() / 1000), (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getFreePsram(), UpdateCheck_Newer(), (unsigned)uh0, (unsigned)uh1, UpdateCheck_Code(),
+           (unsigned long)(millis() / 1000), (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getFreePsram(),
            board().model(), board().width(), board().height(), board().frameFormat(),
            Audio_Ready() ? "true" : "false", Audio_Volume(), state.inverted ? "true" : "false", board().displayOn(), board().brightness(), board().dimLevel(),
            Watchdog_ResetReason(), board().boardRevision(), knock);

@@ -11,7 +11,6 @@
 #include "../../../core/Assets.h"
 #include "../../../core/net.h"
 #include "../../../core/state.h"
-#include "../../../core/UpdateCheck.h"
 #include "Fireplace.h"
 #include "Fishtank.h"
 #include "Forecast.h"
@@ -460,7 +459,7 @@ static void drawClock(const DateTime &now)
                        String(weekdayName(wd, true)), String(weekdayName(wd)), date,
                        settings::h24() ? "24H" : now.hour < 12 ? "AM" : "PM",
                        alarmTime(), alarm_set, now.second,
-                       UpdateCheck_Newer(), alarmLabel() };
+                       alarmLabel() };
     ClockFaces_Draw(face);
     return;
   }
@@ -484,11 +483,6 @@ static void drawClock(const DateTime &now)
     sprite(BELL, 7, 492, 94, 2, HOT);
   } else {
     sprite(BELL, 7, 492, 94, 2, GHOST);
-  }
-  if (*UpdateCheck_Newer()) {  // a newer release exists (Settings > About has the details)
-    static const char *const ARROW[] = { "..#..", ".###.", "#.#.#", "..#..", "..#.." };
-    sprite(ARROW, 5, 412, 88, 2, HOT);
-    text(L("NEW", "YENİ", "NUOVO"), 428, 88, 2, DIM_INK);
   }
   String by_bell = ringing ? String(L("WAKE UP!", "UYAN!", "SVEGLIA!")) : alarmLabel();
   text(by_bell.c_str(), 512, 96, 2, alarm_lit ? HOT_INK : GHOST_INK);
@@ -1054,7 +1048,6 @@ void Gadget_Begin(uint16_t *canvas, I2cMasterBus *bus, void (*amp)(bool))
     prefs.remove("hints");
   }
   Weather_Begin();
-  UpdateCheck_Begin([]() { return Radio_On(); });  // check only; waits while the radio plays
   Motion_Begin(bus);
 }
 

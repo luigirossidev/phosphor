@@ -9,7 +9,6 @@
 #include "../../../core/net.h"
 #include "../../../core/Board.h"
 #include "../../../core/state.h"
-#include "../../../core/UpdateCheck.h"
 #include "Gadget.h"
 #include "Settings.h"
 #include "Theme.h"
@@ -533,14 +532,8 @@ void SettingsUi_Draw()
     if (up) drawQr("http://" + l[1] + "/settings");  // the IP: Android often cannot resolve .local
   } else if (sel == ABOUT) {
     String host = state.name + ".local/settings";
-    String news = String(L("NEW: ", "YENİ: ", "NUOVA: ")) + UpdateCheck_Newer();
     const char *p[4] = { "PHOSPHOR " FW_VERSION, L("MORE ON YOUR PHONE:", "TELEFONDAN DAHA FAZLASI:", "ALTRO DAL TELEFONO:"), host.c_str(),
                          "github.com/melihkoray/phosphor" };
-    if (*UpdateCheck_Newer()) {  // a newer release is out: say so, with where to get it (the device never installs it)
-      p[1] = news.c_str();
-      p[2] = UpdateCheck_Site();
-      p[3] = host.c_str();
-    }
     drawLines(L("ABOUT", "HAKKINDA", "INFO"), p, 4, true);
   } else {
     drawValue();
