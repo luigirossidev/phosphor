@@ -553,7 +553,7 @@ void SettingsUi_Step(int dir)
   sel = constrain(sel + dir, 0, ITEM_COUNT - 1);
 }
 
-// Same path as holding BOOT for 5 s: notice, then forget the network and open the setup portal.
+// Same path as holding BOOT for 5 s: notice, then forget the network and open the Bluetooth setup.
 void SettingsUi_Hold()
 {
   if (sel != WIFI) return;
@@ -563,7 +563,7 @@ void SettingsUi_Hold()
   }
   wifi_confirm_until = 0;
   board().setDisplayOn(true);
-  board().showNotice(L("Resetting Wi-Fi", "Wi-Fi sıfırlanıyor", "Reset del Wi-Fi"), L("The setup network will open", "Kurulum ağı açılacak", "Si aprirà la rete di setup"));
+  board().showNotice(L("Resetting Wi-Fi", "Wi-Fi sıfırlanıyor", "Reset del Wi-Fi"), L("Bluetooth setup will open", "Bluetooth kurulumu açılacak", "Si aprirà la configurazione Bluetooth"));
   delay(1500);
   Net_ResetWifi();
 }

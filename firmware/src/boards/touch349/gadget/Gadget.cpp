@@ -35,6 +35,7 @@
 #include "Vfd.h"
 #include "Wave.h"
 #include "Weather.h"
+#include "../../../core/BleSetup.h"
 
 using namespace vfd;
 
@@ -1671,6 +1672,13 @@ void Gadget_Gesture(Gesture g, int x, int y)
 
 String Gadget_Command(const String &name, const String &arg)
 {
+  if (name == "setup") {  // the Bluetooth setup, Wi-Fi kept (to pair the FreeClock app again); restarts after the answer
+    xTaskCreate([](void *) {
+      delay(500);
+      BleSetup_Restart(false);
+    }, "setup", 3072, nullptr, 1, nullptr);
+    return "{\"setup\":\"restarting\"}";
+  }
   if (name == "hints") {  // "reset": every first-visit hint shows again
     if (arg == "reset") {
       hints_seen = 0;

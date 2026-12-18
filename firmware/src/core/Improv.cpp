@@ -125,7 +125,7 @@ void savedNetwork(String &ssid, String &pass)
 }
 
 // The esp32 core keeps the network in NVS on every begin() (storage is chosen once, when Wi-Fi first starts, and
-// Net_Begin starts it with persistence on), so this is the same place the setup portal saves to.
+// Net_Begin starts it with persistence on), so this is the same place the Bluetooth setup saves to.
 void startConnect(const String &ssid, const String &pass)
 {
   savedNetwork(old_ssid, old_pass);
@@ -134,9 +134,10 @@ void startConnect(const String &ssid, const String &pass)
   job_ms = millis();
   sendError(ERR_NONE);
   sendState(STATE_PROVISIONING);
-  if (Net_Connected()) {
-    WiFi.disconnect(false, false);  // a fresh attempt, even for the network we are on (new password, same name)
-  }
+  // A fresh attempt, even for the network we are on (new password, same name); and a join still running (the saved
+  // network failing) makes the driver refuse the new config ("sta is connecting, cannot set config").
+  WiFi.disconnect(false, false);
+  delay(100);
   WiFi.begin(ssid.c_str(), pass.length() ? pass.c_str() : nullptr);
 }
 
@@ -151,7 +152,10 @@ void finishConnect(bool ok)
     Serial.printf("improv: joined %s, %s\n", want_ssid.c_str(), Net_Ip().c_str());
     return;
   }
-  // Put the previous network back (or forget the bad one) so a typo does not cost the working setup.
+  // Put the previous network back (or forget the bad one) so a typo does not cost the working setup. The driver is
+  // still trying the new one and refuses a new config until it stops ("sta is connecting, cannot set config").
+  WiFi.disconnect(false, false);
+  delay(100);
   if (old_ssid.length()) {
     WiFi.begin(old_ssid.c_str(), old_pass.length() ? old_pass.c_str() : nullptr);
   } else {

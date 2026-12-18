@@ -55,7 +55,7 @@ class Touch349Board : public Board {
   bool acceptFrame(const uint8_t *buf, size_t len, uint8_t *out) const override;
 
   void render(const DateTime &now) override;
-  void showSetup(const char *ap_name) override;
+  void showSetup(const char *ble_name, uint32_t pin, const char *wifi_line) override;
   void showNotice(const char *title, const char *line) override;
   void showBoot() override;
   void setMicIndicator(int state) override;

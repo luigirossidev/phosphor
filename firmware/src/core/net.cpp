@@ -1,4 +1,5 @@
-// Wi-Fi setup portal, mDNS name, NTP time and the HTTP API.
+// Wi-Fi (joined from the saved network; set up over Bluetooth by the FreeClock app, see BleSetup, or over USB by the
+// web installer, see Improv), mDNS name, NTP time and the HTTP API.
 //
 //   GET  /         control page (send text or an image from any browser)
 //   GET  /status   JSON status
@@ -15,15 +16,15 @@
 //   POST /update   multipart firmware .bin            (X-Token header)
 //   POST /assets   multipart asset pack (build/assets.bin), restarts (X-Token header)
 //   POST /name     name=phosphor-desk, restarts          (X-Token header)
-//   POST /wifi-reset  forget Wi-Fi, restarts to setup (X-Token header)
+//   POST /wifi-reset  forget Wi-Fi, restarts into the Bluetooth setup (X-Token header)
 
 #include <WiFi.h>
-#include <WiFiManager.h>
 #include <ESPmDNS.h>
 #include <WebServer.h>
 #include <Update.h>
 #include <Preferences.h>
 #include <esp_mac.h>
+#include <esp_wifi.h>
 #include <esp_sntp.h>
 #include <atomic>
 #include "net.h"
@@ -31,6 +32,7 @@
 #include "Assets.h"
 #include "Audio.h"
 #include "Improv.h"
+#include "BleSetup.h"
 #include "Watchdog.h"
 #include "state.h"
 #ifdef BOARD_TOUCH349
@@ -77,13 +79,6 @@ static String macSuffix()
 static String defaultName()
 {
   return "phosphor-" + macSuffix();
-}
-
-static String apName()
-{
-  String suffix = macSuffix();
-  suffix.toUpperCase();
-  return "Phosphor-Setup-" + suffix;
 }
 
 // Lowercase a-z, 0-9 and '-' only, as mDNS names need.
@@ -519,7 +514,7 @@ static void setupRoutes()
       server.send(401, "text/plain", "unauthorized\n");
       return;
     }
-    server.send(200, "text/plain", "OK, opening setup portal\n");
+    server.send(200, "text/plain", "OK, opening the Bluetooth setup\n");
     delay(300);
     Net_ResetWifi();
   });
@@ -568,7 +563,36 @@ static void syncTime()
   Serial.printf("RTC synced from NTP: %02d:%02d:%02d\n", t.tm_hour, t.tm_min, t.tm_sec);
 }
 
-void Net_Begin(bool force_portal)
+// A setup boot (BleSetup): Bluetooth is up, the app (or the web installer over USB) sets the Wi-Fi. The rest of the
+// firmware does not start: the loop serves the app, Improv and, once online, the HTTP API. Never returns: when the
+// setup is over the board restarts into the normal mode.
+static void runSetup()
+{
+  if (Net_SavedSsid().length()) WiFi.begin();
+  for (;;) {
+    Improv_Poll();
+    if (WiFi.status() == WL_CONNECTED) {
+      if (!services_started) startServices();
+      syncTime();
+    }
+    if (services_started) server.handleClient();
+    if (BleSetup_Loop()) {
+      board().showNotice("FreeClock Wave", Net_Connected() ? Net_Ip().c_str() : "");
+      delay(1500);
+      ESP.restart();
+    }
+    delay(5);
+  }
+}
+
+String Net_SavedSsid()
+{
+  wifi_config_t c = {};
+  if (esp_wifi_get_config(WIFI_IF_STA, &c) != ESP_OK) return "";
+  return String((const char *)c.sta.ssid).substring(0, 32);
+}
+
+void Net_Begin()
 {
   prefs.begin("rlcd", false);
   state.name = prefs.getString("name", defaultName());
@@ -580,45 +604,18 @@ void Net_Begin(bool force_portal)
   WiFi.setHostname(state.name.c_str());
   WiFi.setAutoReconnect(true);
 
-  WiFiManager wm;
-  if (force_portal) {
-    wm.resetSettings();
-  }
-  WiFiManagerParameter name_param("name", "Device name (e.g. desk)", state.name.c_str(), 31);
-  wm.addParameter(&name_param);
-  wm.setTitle("Setup");
-  wm.setHostname(state.name.c_str());
-  wm.setConnectTimeout(20);
-  // Never configured: keep the portal open until someone sets it up.
-  // Configured but the network is down: give up after 3 minutes and keep retrying in the background.
-  wm.setConfigPortalTimeout(wm.getWiFiIsSaved() ? 180 : 0);
-  wm.setAPCallback([](WiFiManager *) {
-    board().showSetup(apName().c_str());
-  });
-  // The portal does not block: autoConnect returns as soon as it is up and the loop below serves it, so the web
-  // installer can still set the Wi-Fi over USB (Improv) while the portal is open.
-  wm.setConfigPortalBlocking(false);
+  if (BleSetup_Active()) runSetup();
+  if (!Net_SavedSsid().length()) BleSetup_Restart(false);  // never set up: the next boot is a setup boot
 
-  bool connected = wm.autoConnect(apName().c_str());
-  while (!connected && wm.getConfigPortalActive()) {  // ends on a save, a timeout, or when Improv got us online
-    wm.process();
+  // The saved network: up to 20 s here (the pages that follow want the time and the weather), then Net_Loop retries
+  // every 30 s. A network that stays down does not open the setup: hold BOOT 5 s for that.
+  WiFi.begin();
+  for (uint32_t t0 = millis(); !Net_Connected() && millis() - t0 < 20000;) {
     Improv_Poll();
-    if (Net_Connected() && !Improv_Busy()) {
-      wm.stopConfigPortal();
-      break;
-    }
-    delay(5);
+    delay(20);
   }
-  connected = Net_Connected();
-
-  String name = sanitizeName(name_param.getValue());
-  if (name != state.name) {
-    prefs.putString("name", name);
-    board().showNotice("Saved", (name + ".local").c_str());
-    delay(1500);
-    ESP.restart();
-  }
-  if (connected) {
+  last_retry_ms = millis();
+  if (Net_Connected()) {
     startServices();
   }
   state.dirty = true;
@@ -658,9 +655,7 @@ int Net_Rssi()
 
 void Net_ResetWifi()
 {
-  WiFiManager wm;
-  wm.resetSettings();
-  ESP.restart();
+  BleSetup_Restart(true);
 }
 
 void Net_SetTimezone(const char *posix_tz)

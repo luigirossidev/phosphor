@@ -1,9 +1,9 @@
-// Phosphor: firmware for the Waveshare ESP32-S3-Touch-LCD-3.49 desk gadget. The core (Wi-Fi portal, HTTP API, OTA) is
+// Phosphor: firmware for the Waveshare ESP32-S3-Touch-LCD-3.49 desk gadget. The core (Wi-Fi, Bluetooth setup, HTTP API, OTA) is
 // shared code; the hardware is one Board subclass (src/boards/touch349). Build with BOARD_TOUCH349 defined (build.sh does).
 //
 // The bar handles its own touch and back buttons (Touch349Board): swipe left/right = page, swipe up/down = volume,
 // PWR = screen off/on (hold 3 s: power off on battery), BOOT = brightness (hold 1.5-5 s: wake word on/off, hold 5 s:
-// forget Wi-Fi), RESET = restart.
+// forget Wi-Fi and open the Bluetooth setup), RESET = restart.
 
 #include "src/core/state.h"
 #include "src/core/Board.h"
@@ -11,6 +11,7 @@
 #include "src/core/Audio.h"
 #include "src/core/Watchdog.h"
 #include "src/core/TlsAlloc.h"
+#include "src/core/BleSetup.h"
 #include <Preferences.h>
 #ifndef BOARD_TOUCH349
 #error "Phosphor only supports the Waveshare ESP32-S3-Touch-LCD-3.49: build with -DBOARD_TOUCH349 (see build.sh)"
@@ -196,6 +197,7 @@ void setup()
   Serial.begin(115200);
   delay(300);
   TlsAlloc_Begin();  // before any connection
+  BleSetup_Begin();  // a setup boot only: Bluetooth first, while the internal RAM is free
 
   board().begin();
   Preferences prefs;
@@ -206,11 +208,11 @@ void setup()
   readSensors();
 
   board().showBoot();
-  Net_Begin(false);
+  Net_Begin();
   // Audio starts in its own task: if a codec ever hangs, the screen, HTTP API and OTA keep working.
   xTaskCreatePinnedToCore(audioInitTask, "audio_init", 6144, nullptr, 3, nullptr, 0);
   Serial.printf("firmware %s on %s, name %s, last reset: %s\n", FW_VERSION, board().model(), state.name.c_str(), Watchdog_ResetReason());
-  Watchdog_Begin();  // after Wi-Fi setup, which may wait for someone at the portal
+  Watchdog_Begin();  // after Wi-Fi setup, which may wait for someone with the app
 }
 
 void loop()

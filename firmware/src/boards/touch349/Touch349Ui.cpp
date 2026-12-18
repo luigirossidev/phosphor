@@ -4,7 +4,6 @@
 // brightness overlay. Pushed images are full RGB565 pictures and go to the panel untouched (the overlay
 // is drawn over a copy).
 
-#include <qrcode.h>
 #include "Touch349Board.h"
 #include "../../core/net.h"
 
@@ -273,59 +272,51 @@ void Touch349Board::drawNoticeOverlay(const uint16_t *under)
   vfd::begin(canvas_);
 }
 
-static int qr_x, qr_y, qr_box;
-
-static void drawQr(esp_qrcode_handle_t qrcode)
+void Touch349Board::showSetup(const char *ble_name, uint32_t pin, const char *wifi_line)
 {
-  int size = esp_qrcode_get_size(qrcode);
-  int scale = qr_box / (size + 2);
-  int offset = (qr_box - size * scale) / 2;
-  for (int my = 0; my < size; my++) {
-    for (int mx = 0; mx < size; mx++) {
-      if (esp_qrcode_get_module(qrcode, mx, my)) {
-        u8g2->drawBox(qr_x + offset + mx * scale, qr_y + offset + my * scale, scale, scale);
-      }
-    }
-  }
-}
-
-void Touch349Board::showSetup(const char *ap_name)
-{
-  setDisplayOn(true);  // the portal needs someone to read it
+  setDisplayOn(true);  // the setup needs someone to read it
   u8g2 = page_.u8g2();
   u8g2->clearBuffer();
   u8g2->setDrawColor(1);
   u8g2->setFont(u8g2_font_helvB18_te);
-  u8g2->drawUTF8(MARGIN, 30, L("Wi-Fi setup", "Wi-Fi kurulumu", "Configura Wi-Fi"));
+  u8g2->drawUTF8(MARGIN, 30, L("FreeClock Wave setup", "FreeClock Wave kurulumu", "Configura FreeClock Wave"));
   u8g2->drawHLine(MARGIN, 40, W - 2 * MARGIN);
 
   u8g2->setFont(u8g2_font_helvR10_te);
   int y = 64;
-  u8g2->drawUTF8(MARGIN, y, L("1. Join this network with your phone, or scan the QR code:", "1. Telefonla bu ağa bağlan, ya da QR kodu okut:", "1. Collegati a questa rete col telefono, o scansiona il QR:"));
-  y += 20;
+  u8g2->drawUTF8(MARGIN, y, L("1. Open the FreeClock app and add a device", "1. FreeClock uygulamasını aç, cihaz ekle", "1. Apri l'app FreeClock e aggiungi un dispositivo"));
+  y += 24;
+  int x = MARGIN + u8g2->drawUTF8(MARGIN, y, L("2. Pick ", "2. Seç: ", "2. Scegli "));
   u8g2->setFont(u8g2_font_helvB12_te);
-  u8g2->drawUTF8(MARGIN + 14, y, ap_name);
-  y += 22;
+  u8g2->drawUTF8(x, y, ble_name);
   u8g2->setFont(u8g2_font_helvR10_te);
-  u8g2->drawUTF8(MARGIN, y, L("2. On the page that opens: Configure WiFi, pick your network, enter its password", "2. Açılan sayfada Configure WiFi, ağını seç, şifreni gir", "2. Nella pagina: Configure WiFi, scegli la tua rete, inserisci la password"));
-  y += 20;
-  u8g2->drawUTF8(MARGIN, y, L("3. Device name, e.g. desk (then open desk.local/settings)", "3. Cihaz adı, ör. masa (sonra masa.local/settings)", "3. Nome dispositivo, es. casa (poi casa.local/settings)"));
-  y += 20;
-  u8g2->drawUTF8(MARGIN, y, "4. Save");
+  y += 24;
+  u8g2->drawUTF8(MARGIN, y, L("3. Enter the PIN, then pick your Wi-Fi", "3. PIN'i gir, sonra Wi-Fi ağını seç", "3. Inserisci il PIN, poi scegli la rete Wi-Fi"));
 
+  // The PIN, large, on the right
+  char digits[8];
+  snprintf(digits, sizeof(digits), "%03u %03u", (unsigned)(pin / 1000), (unsigned)(pin % 1000));
+  u8g2->setFont(u8g2_font_helvB24_te);
+  int pw = u8g2->getUTF8Width(digits);
+  int px = W - MARGIN - pw;
+  u8g2->setFont(u8g2_font_helvR10_te);
+  u8g2->drawUTF8(px, 66, "PIN");
+  u8g2->setFont(u8g2_font_helvB24_te);
+  u8g2->drawUTF8(px, 100, digits);
+
+  // The Wi-Fi, at the bottom: "" none saved, "> name" joining, "~ name" saved but not reached, else "name  ip"
+  char line[96];
+  if (!wifi_line[0]) {
+    snprintf(line, sizeof(line), "%s", L("Or set the Wi-Fi from the web installer, over USB", "Ya da Wi-Fi'yi USB ile web yükleyiciden ayarla", "Oppure imposta il Wi-Fi dall'installer web, via USB"));
+  } else if (wifi_line[0] == '>') {
+    snprintf(line, sizeof(line), "%s %s...", L("Joining", "Bağlanıyor:", "Connessione a"), wifi_line + 2);
+  } else if (wifi_line[0] == '~') {
+    snprintf(line, sizeof(line), "Wi-Fi %s: %s", L("not reached", "bulunamadı", "non raggiunto"), wifi_line + 2);
+  } else {
+    snprintf(line, sizeof(line), "Wi-Fi: %s", wifi_line);
+  }
   u8g2->setFont(u8g2_font_6x13_te);
-  u8g2->drawUTF8(MARGIN, 162, L("If no page opens, go to 192.168.4.1 in a browser", "Sayfa açılmazsa tarayıcıda: 192.168.4.1", "Se la pagina non si apre: 192.168.4.1 nel browser"));
-
-  qr_box = 116;
-  qr_x = W - qr_box - MARGIN;
-  qr_y = 48;
-  char payload[64];
-  snprintf(payload, sizeof(payload), "WIFI:T:nopass;S:%s;;", ap_name);
-  esp_qrcode_config_t cfg = {};
-  cfg.display_func = drawQr;
-  cfg.max_qrcode_version = 6;
-  cfg.qrcode_ecc_level = ESP_QRCODE_ECC_LOW;
-  esp_qrcode_generate(&cfg, payload);
+  u8g2->drawUTF8(MARGIN, 162, line);
 
   u8g2->sendBuffer();
   pushCanvas();

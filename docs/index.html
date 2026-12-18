@@ -327,26 +327,18 @@ footer p { margin: 0; }
         <li>Press <b>Install Phosphor</b>. Chrome lists serial ports: pick <b>USB JTAG/serial debug unit</b>
           (<code>cu.usbmodem…</code> on a Mac, <code>COM3</code> or similar on Windows, <code>ttyACM0</code> on Linux).
           On a first install tick <b>Erase device</b>, confirm, and wait for <b>Installation complete</b> (about a minute).
-          Close the installer window with <b>Next</b> or the &times;.</li>
-        <li>The board restarts and shows a Wi-Fi name like <code>Phosphor-Setup-1A2B</code> and a QR code. On your phone,
-          join that Wi-Fi (no password). A setup page opens by itself. If it does not, or your browser shows normal websites,
-          the phone is still using mobile data: <b>turn off mobile data</b>, open Safari (or any browser) and type
-          <code>http://192.168.4.1</code> in the address bar.</li>
-        <li>On the setup page (if you see a menu first, tap <b>Configure WiFi</b>):
+          Press <b>Next</b>: the installer goes on to the Wi-Fi (next step).</li>
+        <li>Set the Wi-Fi (2.4 GHz, see below), one of two ways:
           <ol type="a">
-            <li>tap your home Wi-Fi in the list (2.4 GHz, see below),</li>
-            <li>type its password,</li>
-            <li>scroll down: under the password there is <b>Device name</b>, already filled in as <code>phosphor-1a2b</code>.
-              Keep it or change it to something short like <b><code>desk</code></b>: this is the name you type in the next
-              step.
-              <div class="warn" style="margin:10px 0"><b>Write this name down.</b> You need it in the next step to reach
-              the settings. (Lost it later? <b>Settings &gt; Wi-Fi</b> on the board shows its IP address and a QR code.)</div></li>
-            <li>tap <b>Save</b>. The board joins your Wi-Fi and shows the clock. Turn mobile data back on.</li>
+            <li><b>Here:</b> when the install is done the installer asks for your Wi-Fi. Pick it, type its password and
+              press <b>Connect</b>.</li>
+            <li><b>With the FreeClock app</b> (Matese Makers): the board shows <b>FreeClock Wave setup</b>, a Bluetooth name
+              like <code>fcWave-1A2B</code> and a 6-digit PIN. In the app add a device, pick <code>fcWave-1A2B</code>, type
+              the PIN, then pick your Wi-Fi and type its password. When you close the app the board starts normally.</li>
           </ol></li>
-        <li>With the phone back on your home Wi-Fi, open <code>http://&lt;your device name&gt;.local/settings</code> with the
-          name from step 4. Named it <code>desk</code>? Then it is <code>http://desk.local/settings</code>; kept the default?
-          Something like <code>http://phosphor-1a2b.local/settings</code>. There you set your city, language and radio
-          stations.</li>
+        <li>From a phone or computer on the same Wi-Fi, open <code>http://phosphor-1a2b.local/settings</code> (the last four
+          characters are the ones in <code>fcWave-1A2B</code>, in lowercase). There you set your city, language and radio
+          stations. (<b>Settings &gt; Wi-Fi</b> on the board shows its IP address and a QR code for this page.)</li>
       </ol>
 
       <h3>Troubleshooting</h3>
@@ -361,23 +353,22 @@ footer p { margin: 0; }
           the new entry is the board.</dd>
 
         <dt>The board does not join my Wi-Fi</dt>
-        <dd>Most often a mistyped password: phones capitalise the first letter. Hold <b>BOOT</b> for 5 seconds and try again.
+        <dd>Most often a mistyped password: phones capitalise the first letter. Try again: the board keeps the network that
+          worked before.
           The ESP32 also only works with <b>2.4 GHz</b> Wi-Fi: if your router has a separate 5 GHz network (often named
           "…-5G"), pick the other one.</dd>
 
-        <dt>The setup Wi-Fi or setup page is gone</dt>
-        <dd>Hold <b>BOOT</b> on the back for 5 seconds. The board forgets the saved Wi-Fi and shows
-          <code>Phosphor-Setup-…</code> again, until you finish the setup. (When a saved Wi-Fi fails, the board also opens the
-          setup by itself after a restart, but only for 3 minutes.)</dd>
+        <dt>The Wi-Fi changed (new router or password)</dt>
+        <dd>Hold <b>BOOT</b> on the back for 5 seconds. The board forgets the saved Wi-Fi and shows the Bluetooth setup
+          (<code>fcWave-…</code> and a PIN) until it is online again. Or connect it here and use <b>Change Wi-Fi</b>.</dd>
 
-        <dt>The setup page does not open, or the browser shows normal websites</dt>
-        <dd>The phone is using mobile data instead of the board's Wi-Fi. Turn off mobile data, check you are joined to
-          <code>Phosphor-Setup-…</code> ("no internet" there is normal), then type <code>http://192.168.4.1</code> in the
-          browser's address bar (with <code>http://</code>, or the browser searches for it).</dd>
+        <dt>The app does not find <code>fcWave-…</code></dt>
+        <dd>The board shows it only during the setup (screen <b>FreeClock Wave setup</b>). Turn Bluetooth on and give the app
+          the Bluetooth permission.</dd>
 
         <dt>I forgot the device name</dt>
         <dd>Open your router's list of connected devices: the board shows up under its name (and its IP address works too:
-          <code>http://192.168.x.x/settings</code>). Or hold <b>BOOT</b> for 5 seconds and set up the Wi-Fi again.</dd>
+          <code>http://192.168.x.x/settings</code>). <b>Settings &gt; Wi-Fi</b> on the board shows both.</dd>
 
         <dt><code>desk.local</code> does not open</dt>
         <dd>The phone must be on the same Wi-Fi as the board. Some Android phones cannot open <code>.local</code> addresses:

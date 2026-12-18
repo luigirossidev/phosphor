@@ -154,15 +154,14 @@ V2; V1 is untested: see the note at the top) and a USB-C data cable.
 1. Open the [installer page](https://melihkoray.github.io/phosphor/), connect the board with a USB-C data cable, press
    **Install Phosphor** and pick **USB JTAG/serial debug unit** from the port list (`cu.usbmodem…` on a Mac, `COMx` on
    Windows, `ttyACM0` on Linux). Not sure? Unplug the board and plug it back in: the entry that comes back is the board.
-2. The board restarts and shows a Wi-Fi name like `Phosphor-Setup-1A2B` and a QR code. Join it from your phone (no
-   password); a setup page opens. If it does not, or the browser shows normal websites, turn off mobile data and type
-   `http://192.168.4.1` in the browser (if you see a menu, tap **Configure WiFi**). Tap your
-   home Wi-Fi (2.4 GHz), type its password, scroll down to **Device name** (prefilled as `phosphor-1a2b`, change it to
-   something short like **`desk`**: this is the name you type in the next step) and tap **Save**. Write the name down.
-   (Lost it? **Settings > Wi-Fi** on the board shows its IP address and a QR code for the settings page.)
-3. With the phone back on your home Wi-Fi (mobile data on again), open `http://<device name>.local/settings` with the
-   name from step 2, for example `http://desk.local/settings`. If the phone cannot open `.local` addresses
-   (some Android phones), use the board's IP address from **Settings > Wi-Fi**. There you set:
+2. Set the Wi-Fi (2.4 GHz), one of two ways:
+   - **From the installer:** when the install is done it asks for your Wi-Fi. Pick it, type its password, **Connect**.
+   - **From the FreeClock app** (Matese Makers): the board shows **FreeClock Wave setup**, a Bluetooth name like
+     `fcWave-1A2B` and a 6-digit PIN. In the app add a device, pick `fcWave-1A2B`, type the PIN, then pick your Wi-Fi
+     and type its password. The board joins it and, once the app is closed, starts normally.
+3. Open `http://phosphor-1a2b.local/settings` (the last four characters are the ones in `fcWave-1A2B`, in lowercase) from
+   a phone or computer on the same Wi-Fi. If the phone cannot open `.local` addresses (some Android phones), use the
+   board's IP address: **Settings > Wi-Fi** on the board shows it and a QR code for the settings page. There you set:
    - **City:** search by name; weather and the time zone follow it.
    - **Language:** English, Turkish or Italian screen texts.
    - **Clock:** 12 or 24 hour.
@@ -179,8 +178,8 @@ Settings are stored on the board and survive restarts and updates (a reinstall w
 **Touch:** swipe left for the next page, right for the previous one, up or down for the volume; taps work the page's
 own buttons. Hold on the clock to switch the alarm on or off, hold on a timer to reset it. **Settings > Help** on the
 board lists every gesture. Back buttons: PWR turns the screen off and on (hold 3 s on battery to power off), BOOT
-changes brightness (hold 2 s and let go to turn the wake word on or off, hold 5 s to forget Wi-Fi and open the setup
-again), RESET restarts.
+changes brightness (hold 2 s and let go to turn the wake word on or off, hold 5 s to forget Wi-Fi and open the Bluetooth
+setup again), RESET restarts.
 
 <img src="docs/img/buttons.jpg" width="600" alt="The back edge of the board: the BOOT, PWR and RESET buttons on the left, the speaker in the middle">
 
@@ -188,12 +187,13 @@ again), RESET restarts.
 
 - **No "USB JTAG/serial debug unit" in the port list:** try another cable (many only charge) or USB port. Still
   nothing: hold BOOT while plugging the cable in.
-- **The board does not join your Wi-Fi:** most often a mistyped password (phones capitalise the first letter); hold
-  BOOT for 5 seconds and try again. The ESP32 also only works with 2.4 GHz: pick the non-5G network if there are two.
-- **The setup Wi-Fi or page is gone:** hold BOOT for 5 seconds. The board forgets the saved Wi-Fi and opens the setup
-  again until you finish it. (After a restart with a failing saved Wi-Fi it opens by itself, but only for 3 minutes.)
-- **The setup page does not open, or the browser shows normal websites:** the phone is on mobile data. Turn it off,
-  stay joined to `Phosphor-Setup-…` ("no internet" is normal) and type `http://192.168.4.1` in the browser.
+- **The board does not join your Wi-Fi:** most often a mistyped password (phones capitalise the first letter): try
+  again, the board keeps the network that worked before. The ESP32 also only works with 2.4 GHz: pick the non-5G
+  network if there are two.
+- **The Wi-Fi changed (new router or password):** hold BOOT for 5 seconds. The board forgets the saved Wi-Fi and opens
+  the Bluetooth setup until it is online again; or set it from the installer (**Connect**, then **Change Wi-Fi**).
+- **The app does not find `fcWave-…`:** the board shows it only during the setup (screen **FreeClock Wave setup**). Turn
+  Bluetooth on and give the app the Bluetooth permission.
 - **Forgot the device name:** **Settings > Wi-Fi** on the board shows the IP address and a QR code for the settings
   page. Your router's list of connected devices has it too.
 - **`desk.local` does not open:** be on the same Wi-Fi as the board. Some Android phones cannot open `.local`: use a
@@ -263,7 +263,8 @@ The main endpoints, plain HTTP on your local network (`GET /status` also tells y
 
 GPL-3.0, see [LICENSE](LICENSE). Uses [ESP32-audioI2S](https://github.com/schreibfaul1/ESP32-audioI2S) (GPL-3.0,
 vendored in `libraries/`), [QRCode](https://github.com/ricmoo/qrcode) (MIT, vendored in `libraries/`),
-[U8g2](https://github.com/olikraus/u8g2) (BSD-2-Clause), [WiFiManager](https://github.com/tzapu/WiFiManager) (MIT),
+[U8g2](https://github.com/olikraus/u8g2) (BSD-2-Clause), [NimBLE-Arduino](https://github.com/h2zero/NimBLE-Arduino)
+(Apache-2.0, vendored in `libraries/`, host memory in PSRAM),
 [SensorLib](https://github.com/lewisxhe/SensorLib) (MIT), [esp32_opus](https://github.com/sh123/esp32_opus_arduino) and
 [WebSockets](https://github.com/Links2004/arduinoWebSockets) for the assistant, Espressif's
 [esp-sr](https://github.com/espressif/esp-sr) from the ESP32 core (noise suppression, voice detector, echo canceller),

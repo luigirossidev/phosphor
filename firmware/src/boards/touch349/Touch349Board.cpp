@@ -715,7 +715,7 @@ void Touch349Board::checkButtons(uint32_t now_ms)
       notice_hold_ = false;
       notice_until_ms_ = 0;
       setDisplayOn(true);
-      showNotice(L("Resetting Wi-Fi", "Wi-Fi sıfırlanıyor", "Reset del Wi-Fi"), L("The setup network will open", "Kurulum ağı açılacak", "Si aprirà la rete di setup"));
+      showNotice(L("Resetting Wi-Fi", "Wi-Fi sıfırlanıyor", "Reset del Wi-Fi"), L("Bluetooth setup will open", "Bluetooth kurulumu açılacak", "Si aprirà la configurazione Bluetooth"));
       delay(1500);
       Net_ResetWifi();
     }

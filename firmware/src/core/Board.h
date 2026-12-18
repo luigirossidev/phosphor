@@ -42,7 +42,8 @@ class Board {
   // Light-on-dark theme for every page. Boards that cannot invert ignore it (KEY double tap is then off).
   virtual bool canInvert() const { return false; }
   virtual void setInverted(bool on) {}
-  virtual void showSetup(const char *ap_name) = 0;
+  // The Bluetooth setup screen: the name the app finds, its PIN, and a line on the Wi-Fi ("" = none saved yet).
+  virtual void showSetup(const char *ble_name, uint32_t pin, const char *wifi_line) = 0;
   virtual void showNotice(const char *title, const char *line) = 0;
   // The screen while the board starts up and joins Wi-Fi.
   virtual void showBoot() { showNotice("Phosphor", "Connecting to Wi-Fi..."); }
