@@ -10,6 +10,7 @@
 #include "src/core/net.h"
 #include "src/core/Audio.h"
 #include "src/core/Watchdog.h"
+#include "src/core/TlsAlloc.h"
 #include <Preferences.h>
 #ifndef BOARD_TOUCH349
 #error "Phosphor only supports the Waveshare ESP32-S3-Touch-LCD-3.49: build with -DBOARD_TOUCH349 (see build.sh)"
@@ -194,6 +195,7 @@ void setup()
 {
   Serial.begin(115200);
   delay(300);
+  TlsAlloc_Begin();  // before any connection
 
   board().begin();
   Preferences prefs;
