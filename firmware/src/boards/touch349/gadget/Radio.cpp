@@ -1,6 +1,7 @@
 #ifdef BOARD_TOUCH349
 
 #include "Radio.h"
+#include "Psram.h"
 #include "Mic.h"
 #include "Wake.h"
 #include <Audio.h>
@@ -26,28 +27,49 @@ static volatile bool ready = false;
 static volatile bool i2s_lent = false;  // I2S0 handed to the duplex (Radio_I2sRelease) and not given back yet
 static void (*mem_helper)() = nullptr;  // asks the assistant to close its connection (its TLS holds ~47 KB)
 
-// The channel back from the duplex, made only when a sound needs it: its 32 KB of DMA buffers would otherwise sit
-// in internal RAM next to the assistant's TLS. Short of memory, the assistant is asked to close its connection.
+// I2S0 exists only while a sound needs it: its DMA buffers (16 x 2 KB) would otherwise sit in internal RAM all day,
+// next to Wi-Fi and the assistant's TLS. It is made here (radio, beep, the assistant's voice) and given back by the
+// radio task after AMP_OFF_AFTER_MS of quiet, or lent to the duplex. tx_mx keeps those apart: they run on different
+// tasks. Short of memory, the assistant is asked to close its connection.
+static SemaphoreHandle_t tx_mx = nullptr;
+static bool beepActive();
+static volatile bool pcm_mode = false;  // the assistant's voice owns the speaker (Radio_PcmBegin)
+
 static bool ensureTx()
 {
   if (!audio) return false;
-  if (audio->getTxHandle()) return true;
-  if (i2s_lent) Mic_DuplexStop();
-  i2s_lent = false;
-  for (int i = 0; i < 15; i++) {
-    if (audio->reclaimI2S()) {
-      Serial.printf("radio: I2S0 back, internal free %u\n", (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
-      return true;
+  xSemaphoreTakeRecursive(tx_mx, portMAX_DELAY);
+  bool ok = audio->getTxHandle() != nullptr;
+  if (!ok) {
+    if (i2s_lent) Mic_DuplexStop();
+    i2s_lent = false;
+    for (int i = 0; i < 15 && !ok; i++) {
+      ok = audio->reclaimI2S();
+      if (ok) {
+        Serial.printf("radio: I2S0 back, internal free %u\n", (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
+      } else {
+        if (i == 0 && mem_helper) mem_helper();
+        delay(100);
+      }
     }
-    if (i == 0 && mem_helper) mem_helper();
-    delay(100);
+    if (!ok) Serial.println("radio: I2S0 not free (no DMA memory)");
   }
-  Serial.println("radio: I2S0 not free (no DMA memory)");
-  return false;
+  xSemaphoreGiveRecursive(tx_mx);
+  return ok;
+}
+
+// The radio task, once quiet: I2S0 and its DMA memory back to the heap.
+static void idleRelease()
+{
+  xSemaphoreTakeRecursive(tx_mx, portMAX_DELAY);
+  if (!pcm_mode && !beepActive() && !i2s_lent && audio->getTxHandle() && !audio->isRunning()) {
+    audio->releaseI2S();
+    Serial.printf("radio: I2S0 released, internal free %u\n", (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
+  }
+  xSemaphoreGiveRecursive(tx_mx);
 }
 
 void Radio_SetMemoryHelper(void (*fn)()) { mem_helper = fn; }
-static volatile bool pcm_mode = false;  // the assistant's voice owns the speaker (Radio_PcmBegin)
 
 static volatile bool cmd_pending = false;
 static volatile bool want_on = false;
@@ -438,7 +460,7 @@ static void radioTask(void *)
   uint32_t last_ok_ms = 0;
   int retries = 0;
   bool amp_on = false;
-  static int16_t beep_buf[480 * 2];
+  static int16_t (&beep_buf)[480 * 2] = psramStatic<int16_t[480 * 2]>();  // copied into the DMA buffers
   for (;;) {
     if (cmd_pending) {
       cmd_pending = false;
@@ -499,6 +521,7 @@ static void radioTask(void *)
       amp(sounding);
       amp_on = sounding;
     }
+    if (!sounding && !want_on && !cmd_pending && audio->getTxHandle()) idleRelease();
     delay(streaming ? 1 : 15);
   }
 }
@@ -508,6 +531,7 @@ void Radio_Begin(I2cMasterBus *i2c, void (*amp_fn)(bool))
   bus = i2c;
   amp = amp_fn;
   title_mx = xSemaphoreCreateMutex();
+  tx_mx = xSemaphoreCreateRecursiveMutex();
   spectrumInit();
   if (!codecBegin()) {
     Serial.println("radio: ES8311 not answering");
@@ -535,6 +559,7 @@ void Radio_Begin(I2cMasterBus *i2c, void (*amp_fn)(bool))
   audio->setConnectionTimeout(3000, 6000);
   audio->setVolumeSteps(100);
   audio->setVolume(volume_pct);
+  audio->releaseI2S();  // made again by the first sound (ensureTx); the pins and format stay in the Audio object
   xTaskCreatePinnedToCore(radioTask, "radio", 8192, nullptr, 3, nullptr, 0);
   ready = true;
   Serial.println("radio: ready");
@@ -542,19 +567,23 @@ void Radio_Begin(I2cMasterBus *i2c, void (*amp_fn)(bool))
 
 bool Radio_Ready() { return ready; }
 
-void Radio_ReclaimPins()
+void Radio_ReclaimPins()  // with no channel there is nothing to do: making it again routes the pins (reclaimI2S)
 {
-  i2s_chan_handle_t tx = audio ? audio->getTxHandle() : nullptr;
-  if (!tx) return;
-  bool was_on = i2s_channel_disable(tx) == ESP_OK;  // the pins can only change while the channel is stopped
-  i2s_std_gpio_config_t g = {};
-  g.mclk = (gpio_num_t)I2S_MCLK_PIN;
-  g.bclk = (gpio_num_t)I2S_BCLK_PIN;
-  g.ws = (gpio_num_t)I2S_LRC_PIN;
-  g.dout = (gpio_num_t)I2S_DOUT_PIN;
-  g.din = I2S_GPIO_UNUSED;
-  i2s_channel_reconfig_std_gpio(tx, &g);
-  if (was_on) i2s_channel_enable(tx);
+  if (!audio || !tx_mx) return;
+  xSemaphoreTakeRecursive(tx_mx, portMAX_DELAY);
+  i2s_chan_handle_t tx = audio->getTxHandle();
+  if (tx) {
+    bool was_on = i2s_channel_disable(tx) == ESP_OK;  // the pins can only change while the channel is stopped
+    i2s_std_gpio_config_t g = {};
+    g.mclk = (gpio_num_t)I2S_MCLK_PIN;
+    g.bclk = (gpio_num_t)I2S_BCLK_PIN;
+    g.ws = (gpio_num_t)I2S_LRC_PIN;
+    g.dout = (gpio_num_t)I2S_DOUT_PIN;
+    g.din = I2S_GPIO_UNUSED;
+    i2s_channel_reconfig_std_gpio(tx, &g);
+    if (was_on) i2s_channel_enable(tx);
+  }
+  xSemaphoreGiveRecursive(tx_mx);
 }
 
 void Radio_Play(int idx)
@@ -675,8 +704,8 @@ bool Radio_PcmBegin()
     Radio_Stop();
     for (int i = 0; i < 100 && (cmd_pending || rstate != RadioState::Off); i++) delay(10);
   }
+  pcm_mode = true;  // first, so the radio task does not give the channel back in between
   if (!Mic_DuplexRunning()) ensureTx();  // the voice through the radio's channel (the duplex has its own)
-  pcm_mode = true;
   for (int i = 0; i < 10; i++) delay(5);  // the radio task switches the amplifier on
   return true;
 }
@@ -684,7 +713,7 @@ bool Radio_PcmBegin()
 void Radio_PcmWrite(const int16_t *mono, int n)
 {
   if (!pcm_mode || !audio || !audio->getTxHandle()) return;
-  static int16_t st[480 * 2];
+  static int16_t (&st)[480 * 2] = psramStatic<int16_t[480 * 2]>();
   int v = volume_pct;
   int32_t k = v * v * 32768 / 10000;  // a square law, like the stream's volume steps
   while (n > 0) {
@@ -703,7 +732,7 @@ void Radio_PcmWrite(const int16_t *mono, int n)
 void Radio_PcmEnd()
 {
   if (!pcm_mode) return;
-  static int16_t zero[480 * 2] = {};
+  static int16_t (&zero)[480 * 2] = psramStatic<int16_t[480 * 2]>();
   size_t written = 0;
   if (audio && audio->getTxHandle())
     for (int i = 0; i < 4; i++) i2s_channel_write(audio->getTxHandle(), zero, sizeof(zero), &written, 100);  // flush the DMA
@@ -719,8 +748,11 @@ bool Radio_I2sRelease()
     Radio_Stop();
     for (int i = 0; i < 100 && (cmd_pending || rstate != RadioState::Off); i++) delay(10);
   }
+  xSemaphoreTakeRecursive(tx_mx, portMAX_DELAY);
   i2s_lent = true;
-  return audio->releaseI2S();
+  bool ok = audio->releaseI2S();
+  xSemaphoreGiveRecursive(tx_mx);
+  return ok;
 }
 
 void Radio_I2sReturn() { i2s_lent = false; }  // the channel is made again when a sound needs it

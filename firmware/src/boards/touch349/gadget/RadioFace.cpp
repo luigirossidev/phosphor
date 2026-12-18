@@ -1,6 +1,7 @@
 #ifdef BOARD_TOUCH349
 
 #include "RadioFace.h"
+#include "Psram.h"
 #include <Preferences.h>
 #include <math.h>
 #include "Radio.h"
@@ -205,12 +206,12 @@ static void buildPose(Cells &g, Pose p)
 }
 
 // Poses are built once, 26 bits a row.
-static uint32_t poses[POSE_COUNT][CH];
+static uint32_t (&poses)[POSE_COUNT][CH] = psramStatic<uint32_t[POSE_COUNT][CH]>();
 static bool poses_built = false;
 
 static void buildPoses()
 {
-  static Cells g;
+  static Cells &g = psramStatic<Cells>();
   for (int p = 0; p < POSE_COUNT; p++) {
     buildPose(g, (Pose)p);
     for (int j = 0; j < CH; j++) {
@@ -223,7 +224,7 @@ static void buildPoses()
   poses_built = true;
 }
 
-static Cells cells;
+static Cells &cells = psramStatic<Cells>();
 
 static void drawCells()
 {

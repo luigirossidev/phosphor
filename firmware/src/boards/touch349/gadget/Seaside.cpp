@@ -1,6 +1,7 @@
 #ifdef BOARD_TOUCH349
 
 #include "Seaside.h"
+#include "Psram.h"
 #include <time.h>
 #include "Motion.h"
 #include "Px.h"
@@ -52,7 +53,7 @@ static int bolt_x[20];
 struct Drop {
   float x, y;
 };
-static Drop rain[170];
+static Drop (&rain)[170] = psramStatic<Drop[170]>();
 static int star_t = -1;
 static float star_x, star_y, star_dx, star_dy;
 static float roll = 0, roll_v = 0;  // the boat's lean, radians

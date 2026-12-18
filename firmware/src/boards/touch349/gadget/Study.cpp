@@ -1,6 +1,7 @@
 #ifdef BOARD_TOUCH349
 
 #include "Study.h"
+#include "Psram.h"
 #include "Px.h"
 #include "ClockFaces.h"
 #include "MachineDigits.h"
@@ -29,7 +30,7 @@ static uint32_t frame_no = 0;
 struct Drop {
   float x, y, v;
 };
-static Drop drops[70];
+static Drop (&drops)[70] = psramStatic<Drop[70]>();
 static bool drops_ready = false;
 
 static uint32_t hash32(uint32_t v)

@@ -1,6 +1,7 @@
 #ifdef BOARD_TOUCH349
 
 #include "Fireplace.h"
+#include "Psram.h"
 #include "Motion.h"
 #include "Px.h"
 #include "RetroScene.h"
@@ -28,7 +29,7 @@ struct Spark {
   float x, y, vx, vy;
   uint8_t life;  // frames left, 0 = unused
 };
-static Spark sparks[28];
+static Spark (&sparks)[28] = psramStatic<Spark[28]>();
 static int log_t = -1;     // frames since the log went on, -1 = none
 static float flare = 1.0f; // flame height factor, 1 = normal
 
@@ -335,7 +336,7 @@ static void room()
 // The cat, built from shapes: a body that breathes, a round head, ears, a tail around the front.
 static void cat()
 {
-  static uint8_t mask[30][70];
+  static uint8_t (&mask)[30][70] = psramStatic<uint8_t[30][70]>();
   memset(mask, 0, sizeof(mask));
   const int ox = 206, oy = 54;  // mask origin on screen
   float t = frame_no * 0.05f;

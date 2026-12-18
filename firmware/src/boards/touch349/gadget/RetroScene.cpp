@@ -1,6 +1,7 @@
 #ifdef BOARD_TOUCH349
 
 #include "RetroScene.h"
+#include "Psram.h"
 #include <esp_heap_caps.h>
 #include "Motion.h"
 #include "Px.h"
@@ -61,12 +62,12 @@ struct Flake {
   float floor;    // where it lands and melts into the snowfield
   bool near, big;
 };
-Flake fl[110];
+Flake (&fl)[110] = psramStatic<Flake[110]>();
 
 struct Flame {
   float x, y, v, life;  // screen px; life 1 -> 0
 };
-Flame flames[60];
+Flame (&flames)[60] = psramStatic<Flame[60]>();
 
 float frand() { return (esp_random() & 0xffff) / 65535.0f; }
 uint32_t hash32(uint32_t v)

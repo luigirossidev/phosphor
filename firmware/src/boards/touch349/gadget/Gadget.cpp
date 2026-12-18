@@ -1,6 +1,7 @@
 #ifdef BOARD_TOUCH349
 
 #include "Gadget.h"
+#include "Psram.h"
 #include "ClockFaces.h"
 #include "TimerFaces.h"
 #include "Wake.h"
@@ -609,7 +610,7 @@ static void drawRadio(const DateTime &now)
 // striped synthwave sun, a crescent with stars, drifting clouds in two layers, rain, snow, fog bands, lightning.
 
 static constexpr int SKY_X = 232, SKY_C = 100, SKY_R = 34;
-static uint16_t sky[SKY_R][SKY_C];
+static uint16_t (&sky)[SKY_R][SKY_C] = psramStatic<uint16_t[SKY_R][SKY_C]>();  // 6.8 KB, PSRAM
 
 static uint32_t hash32(uint32_t v)
 {
