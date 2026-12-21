@@ -6,8 +6,7 @@ normalized, with a short fade at the end. The board decodes it and plays it thro
 
     python3 tools/sfx.py <input> <name>          writes assets/local/<name>.snd
 
-assets/local/ is not in git: clips you are not free to share (a film or TV sound) stay on your machine, but
-build.sh still packs them, so they reach your own board. Names the firmware looks for:
+build.sh packs assets/local/ with the rest of the assets. Names the firmware looks for:
     sfx_laugh    Sette e mezzo: the dealer won the hand
     sfx_woohoo   Sette e mezzo: the dealer lost the hand
 Without them the games play their beeps.

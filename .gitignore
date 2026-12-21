@@ -4,4 +4,3 @@ firmware/secrets.h
 *.bin
 
 # Sound clips and other assets you are not free to share: packed by build.sh, never committed (tools/sfx.py)
-assets/local/
