@@ -153,7 +153,7 @@ menu (in a game, from the pause or title screen).
 
 The last page. Look, clock style, temperature unit, language (English, Turkish or Italian), brightness, city, auto page turn,
 holiday lights, night dimming, which pages show, help pages for every gesture, Wi-Fi (with a QR code that opens the
-settings page on your phone), Pair app (shows the PIN again, Wi-Fi kept) and About (version, and a note when a newer one is out).
+settings page on your phone), Pair app (shows the PIN again, Wi-Fi kept) and About (Bluetooth name, version, IP address, signal, battery, time since the last restart).
 
 ## Setup
 

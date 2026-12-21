@@ -11,6 +11,7 @@
 #include "../../../core/Board.h"
 #include "../../../core/state.h"
 #include "Gadget.h"
+#include "InfoLogo.h"
 #include "Settings.h"
 #include "Theme.h"
 #include "Vfd.h"
@@ -517,6 +518,30 @@ static void drawQr(const String &url)
   }
 }
 
+// The Matese Makers logo in its own colors, blended onto the theme's ground.
+static void drawLogo(int x0, int y0)
+{
+  uint16_t *dst = canvas() + y0 * W + x0;
+  for (int y = 0; y < INFO_LOGO_H; y++, dst += W) {
+    for (int x = 0; x < INFO_LOGO_W; x++) {
+      int a = INFO_LOGO[y * INFO_LOGO_W + x];
+      if (!a) continue;
+      uint16_t c = x >= INFO_LOGO_DOT0 && x <= INFO_LOGO_DOT1 ? INFO_LOGO_BLUE : INFO_LOGO_RED, g = dst[x];
+      auto mix = [a](int from, int to) { return from + (to - from) * a / 255; };
+      dst[x] = mix(g >> 11, c >> 11) << 11 | mix(g >> 5 & 63, c >> 5 & 63) << 5 | mix(g & 31, c & 31);
+    }
+  }
+}
+
+// "3 MIN", "5 H", "2 D": how long the board has been on.
+static String uptime()
+{
+  uint32_t min = esp_timer_get_time() / 60000000;
+  if (min < 60) return String(min) + L(" MIN", " DK", " MIN");
+  if (min < 48 * 60) return String(min / 60) + L(" H", " SA", " H");
+  return String(min / (24 * 60)) + L(" DAYS", " GÜN", " GIORNI");
+}
+
 void SettingsUi_Draw()
 {
   clear();
@@ -545,10 +570,19 @@ void SettingsUi_Draw()
                          L("HOLD: START PAIRING", "BASILI TUT: EŞLEŞTİR", "TIENI PREMUTO: AVVIA") };
     drawLines(L("PAIR THE FREECLOCK APP", "FREECLOCK UYGULAMASI", "ABBINA L'APP FREECLOCK"), p, 4, true);
   } else if (sel == ABOUT) {
-    String host = state.name + ".local/settings";
-    const char *p[4] = { "PHOSPHOR " FW_VERSION, L("MORE ON YOUR PHONE:", "TELEFONDAN DAHA FAZLASI:", "ALTRO DAL TELEFONO:"), host.c_str(),
-                         "github.com/melihkoray/phosphor" };
-    drawLines(L("ABOUT", "HAKKINDA", "INFO"), p, 4, true);
+    String version = FW_VERSION;
+    int hash = version.lastIndexOf("-g");  // git describe between releases: v2.2.1-36-g2d7a356
+    if (hash > 0) version = version.substring(0, hash);
+    String l[3];
+    l[0] = BleSetup_Name() + " · FIRMWARE " + version;
+    l[1] = WiFi.status() == WL_CONNECTED ? "IP " + WiFi.localIP().toString() + " · " + WiFi.RSSI() + " DBM"
+                                         : String(L("NOT CONNECTED", "BAĞLI DEĞİL", "NON CONNESSO"));
+    if (state.batt_pct >= 0) l[2] = String(L("BATTERY ", "PİL %", "BATTERIA ")) + state.batt_pct + L("% · ", " · ", "% · ");
+    l[2] += L("ON FOR ", "AÇIK: ", "ACCESO DA ") + uptime();
+    const char *p[4] = { l[0].c_str(), l[1].c_str(), l[2].c_str(),
+                         L("BASED ON PHOSPHOR BY MELIH KORAY", "TEMEL: PHOSPHOR, MELİH KORAY", "BASATO SU PHOSPHOR DI MELIH KORAY") };
+    drawLines("FREECLOCK WAVE", p, 4, true);
+    drawLogo(PX1 - INFO_LOGO_W, 11);
   } else {
     drawValue();
   }

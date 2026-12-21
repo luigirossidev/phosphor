@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Turns design/boot/matese_makers_logo.png into firmware/src/boards/touch349/gadget/BootLogo.h.
+"""Turns design/boot/matese_makers_logo.png into BootLogo.h and InfoLogo.h (firmware/src/boards/touch349/gadget/).
 
 The logo is scaled (area average) to WIDTH pixels and blended onto the VFD glass color, as RGB565 in the order the
-canvas uses. The boot screen always draws in the VFD look, so the background is fixed. Plain Python, no packages:
+canvas uses. The boot screen always draws in the VFD look, so the background is fixed. The small one of the settings'
+ABOUT view is drawn on any theme, so it is kept as coverage (0-255) of the logo's two inks. Plain Python, no packages:
     python3 tools/boot_logo.py
 """
 import os
@@ -10,10 +11,12 @@ import struct
 import zlib
 
 WIDTH = 420
+INFO_WIDTH = 170
 BG = 0x0041  # vfd::BG of the VFD theme
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "design", "boot", "matese_makers_logo.png")
 DST = os.path.join(ROOT, "firmware", "src", "boards", "touch349", "gadget", "BootLogo.h")
+INFO_DST = os.path.join(os.path.dirname(DST), "InfoLogo.h")
 
 
 def read_png(path):
@@ -53,15 +56,14 @@ def read_png(path):
     return w, h, rows
 
 
-def main():
-    w, h, rows = read_png(SRC)
-    s = w / WIDTH
+def scale(w, h, rows, width):
+    """Area average: the output height and, per pixel, the alpha-weighted r, g, b and the alpha (0-1)."""
+    s = w / width
     out_h = round(h / s)
-    bg = ((BG >> 11 & 31) * 255 / 31, (BG >> 5 & 63) * 255 / 63, (BG & 31) * 255 / 31)
-    px = []
+    out = []
     for oy in range(out_h):
         y0, y1 = oy * s, min((oy + 1) * s, h)
-        for ox in range(WIDTH):
+        for ox in range(width):
             x0, x1 = ox * s, min((ox + 1) * s, w)
             acc, area = [0.0, 0.0, 0.0, 0.0], 0.0
             for y in range(int(y0), min(int(y1 + 0.999), h)):
@@ -72,9 +74,37 @@ def main():
                     al = a / 255 * wgt
                     acc[0] += r * al; acc[1] += g * al; acc[2] += b * al; acc[3] += al
                     area += wgt
-            al = acc[3] / area
-            col = [(acc[k] / area) + bg[k] * (1 - al) for k in range(3)]
-            px.append((round(col[0] * 31 / 255) << 11) | (round(col[1] * 63 / 255) << 5) | round(col[2] * 31 / 255))
+            out.append([v / area for v in acc])
+    return out_h, out
+
+
+def rgb565(r, g, b):
+    return (round(r * 31 / 255) << 11) | (round(g * 63 / 255) << 5) | round(b * 31 / 255)
+
+
+def info_logo(w, h, rows):
+    out_h, out = scale(w, h, rows, INFO_WIDTH)
+    dot = [i % INFO_WIDTH for i, (r, g, b, a) in enumerate(out) if a > 0.05 and b > r]  # the blue dot's columns
+    solid = [[c for c in out if c[3] > 0.99 and (c[2] > c[0]) == blue] for blue in (False, True)]
+    red, blue = [rgb565(*(sum(c[k] for c in s) / len(s) for k in range(3))) for s in solid]
+    with open(INFO_DST, "w") as f:
+        f.write("#pragma once\n// Small Matese Makers logo for the settings, made by tools/boot_logo.py: do not edit.\n")
+        f.write("#include <stdint.h>\n\n")
+        f.write(f"constexpr int INFO_LOGO_W = {INFO_WIDTH};\nconstexpr int INFO_LOGO_H = {out_h};\n")
+        f.write(f"constexpr uint16_t INFO_LOGO_RED = 0x{red:04X}, INFO_LOGO_BLUE = 0x{blue:04X};\n")
+        f.write(f"constexpr int INFO_LOGO_DOT0 = {min(dot)}, INFO_LOGO_DOT1 = {max(dot)};  // columns of the blue dot\n")
+        f.write("static const uint8_t INFO_LOGO[INFO_LOGO_W * INFO_LOGO_H] = {  // coverage, 0-255\n")
+        for i in range(0, len(out), 24):
+            f.write("  " + ",".join(str(round(c[3] * 255)) for c in out[i:i + 24]) + ",\n")
+        f.write("};\n")
+    print(f"{INFO_DST}: {INFO_WIDTH}x{out_h}")
+
+
+def main():
+    w, h, rows = read_png(SRC)
+    out_h, out = scale(w, h, rows, WIDTH)
+    bg = ((BG >> 11 & 31) * 255 / 31, (BG >> 5 & 63) * 255 / 63, (BG & 31) * 255 / 31)
+    px = [rgb565(*(c[k] + bg[k] * (1 - c[3]) for k in range(3))) for c in out]
     with open(DST, "w") as f:
         f.write("#pragma once\n// Matese Makers logo for the boot screen, made by tools/boot_logo.py: do not edit.\n")
         f.write("#include <stdint.h>\n\n")
@@ -84,6 +114,7 @@ def main():
             f.write("  " + ",".join(f"0x{v:04X}" for v in px[i:i + 16]) + ",\n")
         f.write("};\n")
     print(f"{DST}: {WIDTH}x{out_h}")
+    info_logo(w, h, rows)
 
 
 if __name__ == "__main__":
