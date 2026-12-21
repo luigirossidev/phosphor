@@ -38,6 +38,8 @@ now holding Neapolitan cards. Aces to sevens count their value, fante, cavallo a
 is the matta, worth whatever your hand needs. Get as close to 7½ as you can without going over; the dealer stands on 5,
 and a tie goes to him. A sette e mezzo reale (a 7 and a figure) beats any other 7½. Same knocks: once for STO, twice for
 CARTA.
+After each hand it can play a sound clip of your own: `tools/sfx.py <file> sfx_laugh` (the dealer wins) and
+`tools/sfx.py <file> sfx_woohoo` (he loses) put them in `assets/local/`, which `build.sh` packs but git leaves out.
 
 ## Lighthouse Keeper
 

@@ -8,6 +8,7 @@
 #include "Radio.h"
 #include "RetroScene.h"
 #include "Settings.h"
+#include "Sfx.h"
 #include "Theme.h"
 #include "Vfd.h"
 
@@ -23,6 +24,8 @@ using namespace vfd;
 // The match lives in RAM: leave the app and come back, it carries on (a finished one starts over).
 // CARTA / STO: the buttons on the right, under the score and one pip per hand. Knocks on the table work as in the 21:
 // on your turn one knock is STO and two quick knocks (within 450 ms) are CARTA; between hands a knock deals.
+// After each hand a sound clip, when the asset pack has it (tools/sfx.py, assets/local/): sfx_laugh when the dealer
+// wins, sfx_woohoo when he loses. Without them the 21's beeps and jingles.
 // The dealer is the 21's character, holding Neapolitan cards (assets dealer7_<pose>_<theme>, made from the 21's sprites
 // by design/retro-proto/dealer7.py); without them the 21's sprites, then a placeholder, are drawn.
 
@@ -255,6 +258,7 @@ uint32_t beep_quiet_until = 0;
 
 void beep(int hz, int ms)
 {
+  if (Sfx_Playing()) return;  // a clip has the speaker
   Radio_Beep(hz, ms);
   beep_quiet_until = millis() + ms + 250;
 }
@@ -291,10 +295,16 @@ void settle()
   ph = Ph::Result;
   result_ms = millis();
   lock_until = millis() + 350;
+  const char *clip = r > 0 ? "sfx_woohoo" : "sfx_laugh";  // the dealer lost / won
+  if (Sfx_Play(clip)) {
+    beep_quiet_until = millis() + Sfx_Ms(clip) + 250;  // the speaker shakes the case: no knocks meanwhile
+    jingle_n = 0;
+  }
+  bool quiet = Sfx_Playing();
   switch (out) {
-    case Out::Reale: say(EV_PREALE); startJingle(true); break;
-    case Out::DealerBust: say(EV_DBUST); startJingle(false); break;
-    case Out::Win: say(EV_PWIN); startJingle(false); break;
+    case Out::Reale: say(EV_PREALE); if (!quiet) startJingle(true); break;
+    case Out::DealerBust: say(EV_DBUST); if (!quiet) startJingle(false); break;
+    case Out::Win: say(EV_PWIN); if (!quiet) startJingle(false); break;
     case Out::Tie: say(EV_TIE); beep(196, 140); break;
     case Out::Bust: say(EV_PBUST); beep(196, 140); break;
     case Out::DealerReale: say(EV_DREALE); beep(196, 140); break;
@@ -992,7 +1002,11 @@ void setteMezzoEnter()
   }
 }
 
-void setteMezzoExit() { jingle_n = 0; }
+void setteMezzoExit()
+{
+  jingle_n = 0;
+  Sfx_Stop();
+}
 
 bool setteMezzoGesture(Gesture g, int x, int y)
 {
