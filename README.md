@@ -153,7 +153,7 @@ menu (in a game, from the pause or title screen).
 
 The last page. Look, clock style, temperature unit, language (English, Turkish or Italian), brightness, city, auto page turn,
 holiday lights, night dimming, which pages show, help pages for every gesture, Wi-Fi (with a QR code that opens the
-settings page on your phone) and About (version, and a note when a newer one is out).
+settings page on your phone), Pair app (shows the PIN again, Wi-Fi kept) and About (version, and a note when a newer one is out).
 
 ## Setup
 
@@ -202,7 +202,8 @@ setup again), RESET restarts.
 - **The Wi-Fi changed (new router or password):** hold BOOT for 5 seconds. The board forgets the saved Wi-Fi and opens
   the Bluetooth setup until it is online again; or set it from the installer (**Connect**, then **Change Wi-Fi**).
 - **The app does not find `fcWave-…`:** the board shows it only during the setup (screen **FreeClock Wave setup**). Turn
-  Bluetooth on and give the app the Bluetooth permission.
+  Bluetooth on and give the app the Bluetooth permission. To pair a phone again without losing the Wi-Fi, hold
+  **Settings > Pair app** on the board: it restarts and shows the PIN.
 - **Forgot the device name:** **Settings > Wi-Fi** on the board shows the IP address and a QR code for the settings
   page. Your router's list of connected devices has it too.
 - **`desk.local` does not open:** be on the same Wi-Fi as the board. Some Android phones cannot open `.local`: use a

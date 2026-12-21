@@ -6,6 +6,7 @@
 #include <WiFi.h>
 #include <ricmoo_qrcode.h>
 #include "ClockFaces.h"
+#include "../../../core/BleSetup.h"
 #include "../../../core/net.h"
 #include "../../../core/Board.h"
 #include "../../../core/state.h"
@@ -20,7 +21,7 @@ using namespace vfd;
 // Items and texts
 // ---------------------------------------------------------------------------------------------------------------------
 
-enum Item : uint8_t { THEME, CLOCK, UNITS, LANG, BRIGHT, CITY, CYCLE, HOLIDAYS, NIGHT, SAVER, CARDS, PAGES, HELP, WIFI, ABOUT, ITEM_COUNT };
+enum Item : uint8_t { THEME, CLOCK, UNITS, LANG, BRIGHT, CITY, CYCLE, HOLIDAYS, NIGHT, SAVER, CARDS, PAGES, HELP, WIFI, PAIR, ABOUT, ITEM_COUNT };
 
 struct ItemText {
   const char *en, *tr, *it;                // in the list
@@ -42,6 +43,7 @@ static const ItemText ITEMS[ITEM_COUNT] = {
   { "PAGES", "SAYFALAR", "PAGINE", "TAP THE NAME: SHOW OR HIDE", "İSME DOKUN: GÖSTER YA DA GİZLE", "TOCCA IL NOME: MOSTRA/NASCONDI" },
   { "HELP", "YARDIM", "AIUTO", nullptr, nullptr, nullptr },
   { "WI-FI", "WI-FI", "WI-FI", nullptr, nullptr, nullptr },
+  { "PAIR APP", "EŞLEŞTİR", "ABBINA APP", nullptr, nullptr, nullptr },
   { "ABOUT", "HAKKINDA", "INFO", nullptr, nullptr, nullptr },
 };
 
@@ -536,6 +538,12 @@ void SettingsUi_Draw()
     const char *p[4] = { l[0].c_str(), l[1].c_str(), l[2].c_str(), l[3].c_str() };
     drawLines(up ? L("SCAN FOR SETTINGS", "AYARLAR İÇİN OKUT", "INQUADRA IL QR") : L("NETWORK", "AĞ", "RETE"), p, 4, true);
     if (up) drawQr("http://" + l[1] + "/settings");  // the IP: Android often cannot resolve .local
+  } else if (sel == PAIR) {
+    String name = BleSetup_Name();
+    const char *p[4] = { name.c_str(), L("RESTARTS AND SHOWS THE PIN", "YENİDEN BAŞLAR, PIN GÖSTERİR", "SI RIAVVIA E MOSTRA IL PIN"),
+                         L("THE WI-FI IS KEPT", "WI-FI KORUNUR", "IL WI-FI RESTA SALVATO"),
+                         L("HOLD: START PAIRING", "BASILI TUT: EŞLEŞTİR", "TIENI PREMUTO: AVVIA") };
+    drawLines(L("PAIR THE FREECLOCK APP", "FREECLOCK UYGULAMASI", "ABBINA L'APP FREECLOCK"), p, 4, true);
   } else if (sel == ABOUT) {
     String host = state.name + ".local/settings";
     const char *p[4] = { "PHOSPHOR " FW_VERSION, L("MORE ON YOUR PHONE:", "TELEFONDAN DAHA FAZLASI:", "ALTRO DAL TELEFONO:"), host.c_str(),
@@ -559,9 +567,16 @@ void SettingsUi_Step(int dir)
   sel = constrain(sel + dir, 0, ITEM_COUNT - 1);
 }
 
-// Same path as holding BOOT for 5 s: notice, then forget the network and open the Bluetooth setup.
+// PAIR: the Bluetooth setup with the network kept. WIFI: same path as holding BOOT for 5 s (notice, then forget the
+// network and open the Bluetooth setup).
 void SettingsUi_Hold()
 {
+  if (sel == PAIR) {
+    board().setDisplayOn(true);
+    board().showNotice(L("Pairing the app", "Uygulama eşleştirme", "Abbinamento app"), L("Bluetooth setup will open", "Bluetooth kurulumu açılacak", "Si aprirà la configurazione Bluetooth"));
+    delay(1500);
+    BleSetup_Restart(false);
+  }
   if (sel != WIFI) return;
   if (!wifiConfirming()) {
     wifi_confirm_until = millis() + 5000;
@@ -587,7 +602,7 @@ void SettingsUi_Tap(int x, int y)
     sel = listTop() + r;
     return;
   }
-  if (sel == WIFI || sel == ABOUT) return;
+  if (sel == WIFI || sel == PAIR || sel == ABOUT) return;
   if (sel == HELP) {
     change(x < (PX0 + PX1) / 2 ? -1 : 1);
     return;
