@@ -21,6 +21,7 @@
 //   talk=single             assistant: single (one question, then it waits) | chat (it listens again after every answer)
 //   press=hold              assistant: hold (keep the finger on the screen) | tap (one touch starts)
 //   ota=https://api.tenclass.net/xiaozhi/ota/   assistant server (xiaozhi OTA address; an open-source server's works too)
+//   cards=settemezzo        card game on the Play page: settemezzo (Sette e mezzo, Neapolitan cards) | blackjack (21)
 
 #include <Arduino.h>
 
@@ -79,6 +80,9 @@ bool assistChat();  // talk=chat
 bool assistTap();   // press=tap
 bool assistWake();  // wake=on: the wake word starts the assistant from any page
 String assistOta();
+
+// The card game on the Play page: Sette e mezzo or the 21.
+bool setteMezzo();
 
 int groupCount();
 const RadioGroup &group(int i);

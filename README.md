@@ -32,6 +32,13 @@ running, three games and a few small tools. Every page is drawn four times, as a
 Blackjack against a cartoon dealer, ten hands a match. You don't have to touch the screen: the board's motion sensor
 feels your knuckles on the table. Knock once to stand, twice to hit (or tap HIT and STAND).
 
+**Sette e mezzo** is the card game on the Play page by default; pick it or 21 under Games on the settings page (or
+CARD GAME on the device's own settings page). It is the Italian game with 40 Neapolitan cards, against the same dealer,
+now holding Neapolitan cards. Aces to sevens count their value, fante, cavallo and re count a half, and the re di denari
+is the matta, worth whatever your hand needs. Get as close to 7½ as you can without going over; the dealer stands on 5,
+and a tie goes to him. A sette e mezzo reale (a 7 and a figure) beats any other 7½. Same knocks: once for STO, twice for
+CARTA.
+
 ## Lighthouse Keeper
 
 ![Lighthouse Keeper](media/readme/keeper.gif)
@@ -231,7 +238,7 @@ The main endpoints, plain HTTP on your local network (`GET /status` also tells y
 | `POST /cmd` `name=alarm arg=<HH:MM>\|on\|off\|daily\|weekdays\|days\|once\|snooze\|stop` | the alarm; `days` are the ones picked in the settings (`days=135` is Monday, Wednesday, Friday) |
 | `POST /cmd` `name=move arg=start\|pause\|reset\|skip` | the 25/5 movement reminder |
 | `POST /cmd` `name=theme arg=vfd\|c64\|amiga\|atari` | change the look |
-| `POST /cmd` `name=app arg=fener\|blackjack\|runner\|level\|coin\|breathe\|score\|lamp\|close` | open an app or game, or close it |
+| `POST /cmd` `name=app arg=fener\|blackjack\|settemezzo\|runner\|level\|coin\|breathe\|score\|lamp\|close` | open an app or game, or close it |
 | `POST /cmd` `name=assist arg=tap\|press\|release` | talk to the assistant without a finger; any `arg` answers its state as JSON (`bi0\|bi1` switches talking over it off or on) |
 | `POST /text` `text=... title=... ttl=60` | show a message |
 | `GET/POST /api/settings` | the settings as `key=value` lines (POST needs the header `X-Phosphor: 1`) |

@@ -4,6 +4,7 @@
 #include "../../../core/state.h"
 #include "Radio.h"
 #include "GameBlackjack.h"
+#include "GameSetteMezzo.h"
 #include "GameRunner.h"
 #include "Settings.h"
 #include "Theme.h"
@@ -14,12 +15,14 @@
 using namespace vfd;
 
 static const App *const TOOLS[] = { &APP_LEVEL, &APP_COIN, &APP_BREATHE, &APP_SCORE, &APP_LAMP };
-// The Play page joins the ring once this lists a game.
-static const App *const PLAY[] = {
+// The Play page joins the ring once this lists a game. The card game in the middle is the one the settings pick
+// (cards=settemezzo | blackjack): see menuList.
+static const App *PLAY[] = {
   &APP_FENER,
-  &APP_BLACKJACK,
+  &APP_SETTEMEZZO,
   &APP_RUNNER,
 };
+static constexpr int CARD_SLOT = 1;
 static constexpr int TOOLS_COUNT = sizeof(TOOLS) / sizeof(TOOLS[0]);
 static constexpr int PLAY_COUNT = sizeof(PLAY) / sizeof(PLAY[0]);
 static constexpr int MAX_TILES = 6;
@@ -27,6 +30,7 @@ static constexpr int MAX_TILES = 6;
 static const App *const *menuList(Mode m, int &n)
 {
   if (m == Mode::Play) {
+    PLAY[CARD_SLOT] = settings::setteMezzo() ? &APP_SETTEMEZZO : &APP_BLACKJACK;
     n = PLAY_COUNT;
     return PLAY;
   }
@@ -117,6 +121,11 @@ const char *Apps_Key() { return cur ? cur->key : ""; }
 
 static const App *find(const char *key, Mode &menu)
 {
+  // /cmd opens either card game, whichever the settings pick for the menu
+  if (!strcmp(key, APP_SETTEMEZZO.key) || !strcmp(key, APP_BLACKJACK.key)) {
+    menu = Mode::Play;
+    return !strcmp(key, APP_SETTEMEZZO.key) ? &APP_SETTEMEZZO : &APP_BLACKJACK;
+  }
   for (int m = 0; m < 2; m++) {
     Mode mm = m ? Mode::Play : Mode::Tools;
     int n;

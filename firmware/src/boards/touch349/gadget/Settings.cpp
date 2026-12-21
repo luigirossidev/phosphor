@@ -28,6 +28,7 @@ struct Values {
   bool press_tap = false;   // assistant: a tap starts, or the finger is held
   bool wake = false;        // assistant: the wake word starts it from any page
   String ota = ASSIST_DEFAULT_OTA;
+  bool sette = true;        // card game: Sette e mezzo, or the 21
   RadioGroup groups[MAX_GROUPS];
   int n_groups = 0;
   RadioStation stations[MAX_STATIONS];
@@ -85,6 +86,7 @@ static String serialize(const Values &v)
   out += String("press=") + (v.press_tap ? "tap" : "hold") + "\n";
   out += String("wake=") + (v.wake ? "on" : "off") + "\n";
   out += "ota=" + v.ota + "\n";
+  out += String("cards=") + (v.sette ? "settemezzo" : "blackjack") + "\n";
   for (int i = 0; i < v.n_groups; i++) out += "group=" + v.groups[i].key + "|" + v.groups[i].name + "\n";
   for (int i = 0; i < v.n_stations; i++)
     out += "station=" + String(v.stations[i].group) + "|" + v.stations[i].name + "|" + v.stations[i].url + "\n";
@@ -131,6 +133,7 @@ static bool parse(const String &body, Values &v, String &err)
     else if (k == "talk") v.talk_chat = val.startsWith("chat");
     else if (k == "press") v.press_tap = val.startsWith("tap");
     else if (k == "wake") v.wake = val.startsWith("on");
+    else if (k == "cards") v.sette = !val.startsWith("blackjack");
     else if (k == "ota") {
       val = clean(val, 200);
       if (!val.length()) val = ASSIST_DEFAULT_OTA;
@@ -309,6 +312,7 @@ bool assistChat() { return cur.talk_chat; }
 bool assistTap() { return cur.press_tap; }
 bool assistWake() { return cur.wake; }
 String assistOta() { return cur.ota; }
+bool setteMezzo() { return cur.sette; }
 int groupCount() { return cur.n_groups; }
 const RadioGroup &group(int i) { return cur.groups[constrain(i, 0, cur.n_groups - 1)]; }
 int stationCount() { return cur.n_stations; }

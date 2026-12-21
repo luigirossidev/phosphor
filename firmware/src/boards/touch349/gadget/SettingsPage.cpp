@@ -133,6 +133,13 @@ button.warn:hover { border-color: var(--hot); color: var(--hot); }
   </section>
 
   <section>
+    <h2 id="t-games">Games</h2>
+    <label id="t-cards">Card game on the Play page</label>
+    <div class="seg" id="cards"><button data-v="settemezzo" id="t-cards-sette">Sette e mezzo</button><button data-v="blackjack" id="t-cards-bj">21 (Blackjack)</button></div>
+    <p class="hint" id="t-cards-hint">Sette e mezzo is played with Neapolitan cards: get as close to 7½ as you can without going over; a tie goes to the dealer. 21 is blackjack with French cards.</p>
+  </section>
+
+  <section>
     <h2 id="t-pomo">Focus timer (minutes)</h2>
     <div class="grid3">
       <div><label id="t-focus">Focus</label><input id="focus" type="number" min="1" max="180"></div>
@@ -178,9 +185,10 @@ button.warn:hover { border-color: var(--hot); color: var(--hot); }
 
 <script>
 const $ = s => document.querySelector(s);
-let S = { city: '', lat: 0, lon: 0, lang: 'en', h24: '1', unit: 'c', night: '0', saver: '0', days: '', hide: '', assist: 'kitt', talk: 'single', press: 'hold', wake: 'off', ota: '', focus: 25, short: 5, long: 15, groups: [], stations: [] };
+let S = { city: '', lat: 0, lon: 0, lang: 'en', h24: '1', unit: 'c', night: '0', saver: '0', days: '', hide: '', assist: 'kitt', talk: 'single', press: 'hold', wake: 'off', ota: '', cards: 'settemezzo', focus: 25, short: 5, long: 15, groups: [], stations: [] };
 
 const TR = {
+  't-games': 'Oyunlar', 't-cards': 'Oyun sayfasındaki kart oyunu', 't-cards-sette': 'Yedi buçuk', 't-cards-bj': '21 (Blackjack)', 't-cards-hint': 'Yedi buçuk Napoli kartlarıyla oynanır: 7½’i geçmeden ona olabildiğince yaklaş; beraberlik kasanın. 21, Fransız kartlarıyla blackjack.',
   't-title': 'Ayarlar', 't-sub': 'Kaydet’e basınca cihazda hemen geçerli olur.', 't-loc': 'Konum', 't-now': 'Hava ve saat:',
   't-disp': 'Ekran', 't-lang': 'Dil', 't-clock': 'Saat', 't-unit': 'Sıcaklık', 't-night': 'Gece kısma (ekran %15)', 't-saver': 'Pil tasarrufu (az ışık, yavaş sahneler)', 't-saver-low': '%20 altında', 't-saver-on': 'Açık', 't-saver-off': 'Kapalı',
   't-alarm': 'Alarm', 't-days': 'Çaldığı günler', 't-days-hint': 'Hiçbirini seçmezsen saatteki zil belirler: her gün, hafta içi, tek sefer ya da kapalı. Gün seçersen zilde onlar için de bir adım olur. Saati ve aç/kapa saat sayfasında.',
@@ -191,6 +199,7 @@ const TR = {
   't-st-name': 'Ad (16 harf)', 't-into': 'Eklenecek grup', 't-codec': 'Cihaz sadece MP3 ve AAC yayınları çalar. ? işaretli istasyonlar biçimini bildirmiyor: önce deneyin.'
 };
 const IT = {
+  't-games': 'Giochi', 't-cards': 'Gioco di carte nella pagina Giochi', 't-cards-sette': 'Sette e mezzo', 't-cards-bj': '21 (Blackjack)', 't-cards-hint': 'Il sette e mezzo si gioca con le carte napoletane: avvicinati il più possibile a 7½ senza superarlo; a pari punti vince il banco. Il 21 è il blackjack con le carte francesi.',
   't-title': 'Impostazioni', 't-sub': 'Le modifiche valgono sul dispositivo appena premi Salva.', 't-loc': 'Posizione', 't-now': 'Meteo e ora per',
   't-disp': 'Schermo', 't-lang': 'Lingua', 't-clock': 'Orologio', 't-unit': 'Temperatura', 't-night': 'Notturno (schermo al 15%)', 't-saver': 'Risparmio batteria (meno luce, scene più lente)', 't-saver-low': 'Sotto il 20%', 't-saver-on': 'Sempre', 't-saver-off': 'Spento',
   't-alarm': 'Sveglia', 't-days': 'Giorni in cui suona', 't-days-hint': 'Se non ne scegli nessuno decide la campana sull’orologio: ogni giorno, feriali, una volta o spenta. Se scegli dei giorni, la campana ha un passo anche per loro. L’ora e l’accensione si impostano sull’orologio.',
@@ -227,7 +236,7 @@ function parse(text) {
   return s;
 }
 function serialize() {
-  let t = `city=${S.city}\nlat=${S.lat}\nlon=${S.lon}\nlang=${S.lang}\nh24=${S.h24}\nunit=${S.unit}\nnight=${S.night || 0}\nsaver=${S.saver || 0}\ndays=${S.days || ''}\nhide=${S.hide || ''}\nfocus=${$('#focus').value}\nshort=${$('#short').value}\nlong=${$('#long').value}\nassist=${S.assist || 'kitt'}\ntalk=${S.talk || 'single'}\npress=${S.press || 'hold'}\nwake=${S.wake || 'off'}\nota=${$('#ota').value.trim() || 'https://api.tenclass.net/xiaozhi/ota/'}\n`;
+  let t = `city=${S.city}\nlat=${S.lat}\nlon=${S.lon}\nlang=${S.lang}\nh24=${S.h24}\nunit=${S.unit}\nnight=${S.night || 0}\nsaver=${S.saver || 0}\ndays=${S.days || ''}\nhide=${S.hide || ''}\nfocus=${$('#focus').value}\nshort=${$('#short').value}\nlong=${$('#long').value}\nassist=${S.assist || 'kitt'}\ntalk=${S.talk || 'single'}\npress=${S.press || 'hold'}\nwake=${S.wake || 'off'}\ncards=${S.cards || 'settemezzo'}\nota=${$('#ota').value.trim() || 'https://api.tenclass.net/xiaozhi/ota/'}\n`;
   S.groups.forEach(g => t += `group=${g.key}|${g.name}\n`);
   S.stations.forEach(s => t += `station=${s.g}|${s.name}|${s.url}\n`);
   return t;
@@ -262,6 +271,7 @@ function render() {
   seg('talk', S.talk || 'single', v => { S.talk = v; render(); dirty(); });
   seg('press', S.press || 'hold', v => { S.press = v; render(); dirty(); });
   seg('wake', S.wake || 'off', v => { S.wake = v; render(); dirty(); });
+  seg('cards', S.cards || 'settemezzo', v => { S.cards = v; render(); dirty(); });
   if (document.activeElement !== $('#ota')) $('#ota').value = S.ota || '';
   seg('saver', String(S.saver || '0'), v => { S.saver = v; render(); dirty(); });
   renderDays();

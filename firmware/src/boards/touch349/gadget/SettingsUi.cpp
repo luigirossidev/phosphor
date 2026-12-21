@@ -20,7 +20,7 @@ using namespace vfd;
 // Items and texts
 // ---------------------------------------------------------------------------------------------------------------------
 
-enum Item : uint8_t { THEME, CLOCK, UNITS, LANG, BRIGHT, CITY, CYCLE, HOLIDAYS, NIGHT, SAVER, PAGES, HELP, WIFI, ABOUT, ITEM_COUNT };
+enum Item : uint8_t { THEME, CLOCK, UNITS, LANG, BRIGHT, CITY, CYCLE, HOLIDAYS, NIGHT, SAVER, CARDS, PAGES, HELP, WIFI, ABOUT, ITEM_COUNT };
 
 struct ItemText {
   const char *en, *tr, *it;                // in the list
@@ -38,6 +38,7 @@ static const ItemText ITEMS[ITEM_COUNT] = {
   { "HOLIDAYS", "YILBAŞI", "FESTE", "WINTER LIGHTS ON THE SNOW PAGE", "KAR SAYFASINDA YILBAŞI IŞIKLARI", "LUCI DI FESTA NELLA PAGINA NEVE" },
   { "NIGHT DIM", "GECE KISMA", "NOTTURNO", "SCREEN DIMS AT NIGHT", "EKRAN GECE KISILIR", "SCHERMO PIÙ SCURO DI NOTTE" },
   { "BATTERY", "PİL", "BATTERIA", "SAVER: LESS LIGHT, SLOWER SCENES", "TASARRUF: AZ IŞIK, YAVAŞ SAHNE", "RISPARMIO: MENO LUCE, SCENE LENTE" },
+  { "CARD GAME", "KART OYUNU", "CARTE", "CARD GAME ON THE PLAY PAGE", "OYUN SAYFASINDAKİ KART OYUNU", "GIOCO DI CARTE IN GIOCHI" },
   { "PAGES", "SAYFALAR", "PAGINE", "TAP THE NAME: SHOW OR HIDE", "İSME DOKUN: GÖSTER YA DA GİZLE", "TOCCA IL NOME: MOSTRA/NASCONDI" },
   { "HELP", "YARDIM", "AIUTO", nullptr, nullptr, nullptr },
   { "WI-FI", "WI-FI", "WI-FI", nullptr, nullptr, nullptr },
@@ -349,6 +350,7 @@ static void change(int dir)
     case HOLIDAYS: SettingsUi_SetHolidays((xmasMode() + dir + 3) % 3); break;
     case NIGHT: apply((String("night=") + (settings::nightMode() + dir + settings::NIGHT_MODES) % settings::NIGHT_MODES + "\n").c_str()); break;
     case SAVER: apply((String("saver=") + ((int)settings::saver() + dir + settings::SAVER_MODES) % settings::SAVER_MODES + "\n").c_str()); break;
+    case CARDS: apply(settings::setteMezzo() ? "cards=blackjack\n" : "cards=settemezzo\n"); break;
     case PAGES: page_sel = (page_sel + dir + Gadget_PageCount()) % Gadget_PageCount(); break;
     case HELP: help_page = (help_page + dir + HELP_COUNT) % HELP_COUNT; break;
     default: return;
@@ -477,6 +479,10 @@ static void drawValue()
       if (settings::saver() == settings::Saver::Low) note = L("UNTIL IT IS CHARGED", "ŞARJ OLANA KADAR", "FINCHÉ NON È CARICA");
       break;
     }
+    case CARDS:
+      value = settings::setteMezzo() ? "7½" : "21";
+      note = settings::setteMezzo() ? L("SETTE E MEZZO, NEAPOLITAN", "YEDİ BUÇUK, NAPOLİ KARTI", "SETTE E MEZZO, NAPOLETANE") : "BLACKJACK";
+      break;
     default: break;
   }
   centered(value.c_str(), VALUE_Y, 4, LIT_INK);
