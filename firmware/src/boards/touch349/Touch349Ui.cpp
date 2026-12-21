@@ -26,8 +26,10 @@ static const char *WEEKDAYS_TR[] = { "Pazar", "Pazartesi", "Salı", "Çarşamba"
 static const char *MONTHS_TR[] = { "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
                                 "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık" };
 static const char *WEEKDAYS_IT[] = { "Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato" };
+static const char *WEEKDAYS_ES[] = { "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado" };
 static const char *MONTHS_IT[] = { "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno",
                                 "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre" };
+static const char *MONTHS_ES[] = { "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre" };
 
 static int weekday(int y, int m, int d)
 {
@@ -117,9 +119,9 @@ static void drawClockPage(const DateTime &now)
   drawStatus(12);
 
   u8g2->setFont(u8g2_font_helvB24_te);
-  u8g2->drawUTF8(right_x, 86, L(WEEKDAYS_EN, WEEKDAYS_TR, WEEKDAYS_IT)[weekday(now.year, now.month, now.day)]);
+  u8g2->drawUTF8(right_x, 86, L(WEEKDAYS_EN, WEEKDAYS_TR, WEEKDAYS_IT, WEEKDAYS_ES)[weekday(now.year, now.month, now.day)]);
   u8g2->setFont(u8g2_font_helvB18_te);
-  snprintf(text, sizeof(text), "%d %s %d", now.day, L(MONTHS_EN, MONTHS_TR, MONTHS_IT)[now.month - 1], now.year);
+  snprintf(text, sizeof(text), "%d %s %d", now.day, L(MONTHS_EN, MONTHS_TR, MONTHS_IT, MONTHS_ES)[now.month - 1], now.year);
   u8g2->drawUTF8(right_x, 116, text);
 
   int bar_w = W - 2 * MARGIN;
@@ -145,31 +147,31 @@ static void drawInfoPage(const DateTime &now)
   };
 
   snprintf(text, sizeof(text), "%s.local", state.name.c_str());
-  row(L("Name", "Ad", "Nome"), text);
+  row(L("Name", "Ad", "Nome", "Nombre"), text);
   if (Net_Connected()) {
     snprintf(text, sizeof(text), "%s  (%d dBm)", Net_Ip().c_str(), Net_Rssi());
   } else {
-    snprintf(text, sizeof(text), "%s", L("not connected", "bağlı değil", "non connesso"));
+    snprintf(text, sizeof(text), "%s", L("not connected", "bağlı değil", "non connesso", "sin conexión"));
   }
   row("Wi-Fi", text);
-  row(L("Firmware", "Yazılım", "Firmware"), FW_VERSION);
+  row(L("Firmware", "Yazılım", "Firmware", "Firmware"), FW_VERSION);
   snprintf(text, sizeof(text), "ESP32-S3 rev %d, %lu MHz", ESP.getChipRevision(), (unsigned long)ESP.getCpuFreqMHz());
-  row(L("Chip", "Çip", "Chip"), text);
+  row(L("Chip", "Çip", "Chip", "Chip"), text);
   snprintf(text, sizeof(text), "%04d-%02d-%02d %02d:%02d:%02d", now.year, now.month, now.day, now.hour, now.minute, now.second);
-  row(L("Time", "Saat", "Ora"), text);
+  row(L("Time", "Saat", "Ora", "Hora"), text);
 
   y = 62;
   x = W / 2 + 10;
-  snprintf(text, sizeof(text), L("%u / %u KB free", "%u / %u KB boş", "%u / %u KB liberi"), (unsigned)(ESP.getFreePsram() / 1024), (unsigned)(ESP.getPsramSize() / 1024));
+  snprintf(text, sizeof(text), L("%u / %u KB free", "%u / %u KB boş", "%u / %u KB liberi", "%u / %u KB libres"), (unsigned)(ESP.getFreePsram() / 1024), (unsigned)(ESP.getPsramSize() / 1024));
   row("PSRAM", text);
-  snprintf(text, sizeof(text), L("%u KB free", "%u KB boş", "%u KB liberi"), (unsigned)(ESP.getFreeHeap() / 1024));
+  snprintf(text, sizeof(text), L("%u KB free", "%u KB boş", "%u KB liberi", "%u KB libres"), (unsigned)(ESP.getFreeHeap() / 1024));
   row("Heap", text);
   snprintf(text, sizeof(text), "%.2f V (%%%d)", state.batt_v, state.batt_pct);
-  row(L("Battery", "Pil", "Batteria"), text);
-  snprintf(text, sizeof(text), L("%lu min", "%lu dk", "%lu min"), (unsigned long)(millis() / 60000));
-  row(L("Uptime", "Açık süre", "Acceso da"), text);
+  row(L("Battery", "Pil", "Batteria", "Batería"), text);
+  snprintf(text, sizeof(text), L("%lu min", "%lu dk", "%lu min", "%lu min"), (unsigned long)(millis() / 60000));
+  row(L("Uptime", "Açık süre", "Acceso da", "Encendido"), text);
 
-  u8g2->drawUTF8(MARGIN, 160, L("Tap: next page · PWR: screen on/off · BOOT: brightness, hold 5 s: reset Wi-Fi", "Dokun: sonraki sayfa · PWR: ekran aç/kapa · BOOT: parlaklık, 5 sn: Wi-Fi sıfırla", "Tocca: pagina succ. · PWR: schermo on/off · BOOT: luminosità, 5 s: reset Wi-Fi"));
+  u8g2->drawUTF8(MARGIN, 160, L("Tap: next page · PWR: screen on/off · BOOT: brightness, hold 5 s: reset Wi-Fi", "Dokun: sonraki sayfa · PWR: ekran aç/kapa · BOOT: parlaklık, 5 sn: Wi-Fi sıfırla", "Tocca: pagina succ. · PWR: schermo on/off · BOOT: luminosità, 5 s: reset Wi-Fi", "Toca: pág. siguiente · PWR: pantalla sí/no · BOOT: brillo, 5 s: borrar Wi-Fi"));
 }
 
 void Touch349Board::render(const DateTime &now)
@@ -279,19 +281,19 @@ void Touch349Board::showSetup(const char *ble_name, uint32_t pin, const char *wi
   u8g2->clearBuffer();
   u8g2->setDrawColor(1);
   u8g2->setFont(u8g2_font_helvB18_te);
-  u8g2->drawUTF8(MARGIN, 30, L("FreeClock Wave setup", "FreeClock Wave kurulumu", "Configura FreeClock Wave"));
+  u8g2->drawUTF8(MARGIN, 30, L("FreeClock Wave setup", "FreeClock Wave kurulumu", "Configura FreeClock Wave", "Configura FreeClock Wave"));
   u8g2->drawHLine(MARGIN, 40, W - 2 * MARGIN);
 
   u8g2->setFont(u8g2_font_helvR10_te);
   int y = 64;
-  u8g2->drawUTF8(MARGIN, y, L("1. Open the FreeClock app and add a device", "1. FreeClock uygulamasını aç, cihaz ekle", "1. Apri l'app FreeClock e aggiungi un dispositivo"));
+  u8g2->drawUTF8(MARGIN, y, L("1. Open the FreeClock app and add a device", "1. FreeClock uygulamasını aç, cihaz ekle", "1. Apri l'app FreeClock e aggiungi un dispositivo", "1. Abre la app FreeClock y añade un dispositivo"));
   y += 24;
-  int x = MARGIN + u8g2->drawUTF8(MARGIN, y, L("2. Pick ", "2. Seç: ", "2. Scegli "));
+  int x = MARGIN + u8g2->drawUTF8(MARGIN, y, L("2. Pick ", "2. Seç: ", "2. Scegli ", "2. Elige "));
   u8g2->setFont(u8g2_font_helvB12_te);
   u8g2->drawUTF8(x, y, ble_name);
   u8g2->setFont(u8g2_font_helvR10_te);
   y += 24;
-  u8g2->drawUTF8(MARGIN, y, L("3. Enter the PIN, then pick your Wi-Fi", "3. PIN'i gir, sonra Wi-Fi ağını seç", "3. Inserisci il PIN, poi scegli la rete Wi-Fi"));
+  u8g2->drawUTF8(MARGIN, y, L("3. Enter the PIN, then pick your Wi-Fi", "3. PIN'i gir, sonra Wi-Fi ağını seç", "3. Inserisci il PIN, poi scegli la rete Wi-Fi", "3. Introduce el PIN y elige tu red Wi-Fi"));
 
   // The PIN, large, on the right
   char digits[8];
@@ -307,11 +309,11 @@ void Touch349Board::showSetup(const char *ble_name, uint32_t pin, const char *wi
   // The Wi-Fi, at the bottom: "" none saved, "> name" joining, "~ name" saved but not reached, else "name  ip"
   char line[96];
   if (!wifi_line[0]) {
-    snprintf(line, sizeof(line), "%s", L("Or set the Wi-Fi from the web installer, over USB", "Ya da Wi-Fi'yi USB ile web yükleyiciden ayarla", "Oppure imposta il Wi-Fi dall'installer web, via USB"));
+    snprintf(line, sizeof(line), "%s", L("Or set the Wi-Fi from the web installer, over USB", "Ya da Wi-Fi'yi USB ile web yükleyiciden ayarla", "Oppure imposta il Wi-Fi dall'installer web, via USB", "O configura el Wi-Fi desde el instalador web, por USB"));
   } else if (wifi_line[0] == '>') {
-    snprintf(line, sizeof(line), "%s %s...", L("Joining", "Bağlanıyor:", "Connessione a"), wifi_line + 2);
+    snprintf(line, sizeof(line), "%s %s...", L("Joining", "Bağlanıyor:", "Connessione a", "Conectando a"), wifi_line + 2);
   } else if (wifi_line[0] == '~') {
-    snprintf(line, sizeof(line), "Wi-Fi %s: %s", L("not reached", "bulunamadı", "non raggiunto"), wifi_line + 2);
+    snprintf(line, sizeof(line), "Wi-Fi %s: %s", L("not reached", "bulunamadı", "non raggiunto", "no se alcanza"), wifi_line + 2);
   } else {
     snprintf(line, sizeof(line), "Wi-Fi: %s", wifi_line);
   }
@@ -355,7 +357,7 @@ void Touch349Board::showBoot()
     memcpy(dst + (ly + y) * vfd::W + lx, BOOT_LOGO + y * BOOT_LOGO_W, BOOT_LOGO_W * sizeof(uint16_t));
   }
 
-  const char *line = L("Connecting to Wi-Fi...", "Wi-Fi'ye bağlanılıyor...", "Connessione al wifi in corso...");
+  const char *line = L("Connecting to Wi-Fi...", "Wi-Fi'ye bağlanılıyor...", "Connessione al wifi in corso...", "Conectando al Wi-Fi...");
   vfd::text(line, (vfd::W - vfd::textWidth(line, 2)) / 2, 142, 2, 2, vfd::Ink{ DIM });
 
   vfd::setStyle(saved);

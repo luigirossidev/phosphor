@@ -5,7 +5,7 @@
 //   STATUS      FC000090  read / notify the board's state                 (no auth needed)
 //   WIFI        FC000010  write {"ssid":..,"pass":..}: joins, saves; read {"ssid":..,"pass":"********"}
 //   WIFI_SCAN   FC000011  notify {"n":[{"s":ssid,"r":rssi,"e":enc}],"i":block,"c":blocks}, after {"cmd":"wifi_scan"}
-//   GENERAL     FC000020  {"lang":"it"}                                  (en, tr, it)
+//   GENERAL     FC000020  {"lang":"it"}                                  (en, tr, it, es)
 //   TIMEWEATHER FC000030  {"tz":"CET-1CEST,M3.5.0,M10.5.0/3","h24":true}
 //   COMMAND     FC0000A0  {"cmd":"wifi_scan" | "wifi_reconnect" | "reboot" | "save" | "factory_reset"}
 //
@@ -462,7 +462,7 @@ bool BleSetup_Loop()
 
 #ifdef BOARD_TOUCH349
   String body, err;
-  if (lang == "en" || lang == "tr" || lang == "it") body += "lang=" + lang + "\n";
+  if (lang == "en" || lang == "tr" || lang == "it" || lang == "es") body += "lang=" + lang + "\n";
   if (h24 >= 0) body += "h24=" + String(h24) + "\n";
   if (body.length() && !settings::apply(body, err)) Serial.printf("ble: settings: %s\n", err.c_str());
   if (body.length()) drawn = false;  // the screen's language may have changed

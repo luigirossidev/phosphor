@@ -126,38 +126,38 @@ static Content content(int max_chars)
   switch (s) {
     case AssistState::Off:
     case AssistState::Checking:
-      c.label = L("CONNECTING", "BAĞLANIYOR", "CONNESSIONE");
-      two(L("One moment...", "Bir saniye...", "Un momento..."), "");
+      c.label = L("CONNECTING", "BAĞLANIYOR", "CONNESSIONE", "CONECTANDO");
+      two(L("One moment...", "Bir saniye...", "Un momento...", "Un momento..."), "");
       c.foot = serverName();
       break;
     case AssistState::Activate:
-      c.label = L("ACTIVATION", "ETKİNLEŞTİRME", "ATTIVAZIONE");
-      two((String(L("Go to ", "Şuraya git: ", "Vai su ")) + serverName()).c_str(), L("and enter:", "kodu gir:", "e inserisci:"));
+      c.label = L("ACTIVATION", "ETKİNLEŞTİRME", "ATTIVAZIONE", "ACTIVACIÓN");
+      two((String(L("Go to ", "Şuraya git: ", "Vai su ", "Ve a ")) + serverName()).c_str(), L("and enter:", "kodu gir:", "e inserisci:", "e introduce:"));
       c.code = Assistant_Code();
-      c.foot = L("waiting for the link...", "bağlantı bekleniyor...", "aspetto il collegamento...");
+      c.foot = L("waiting for the link...", "bağlantı bekleniyor...", "aspetto il collegamento...", "esperando el enlace...");
       break;
     case AssistState::Ready:
-      c.label = L("READY", "HAZIR", "PRONTO");
+      c.label = L("READY", "HAZIR", "PRONTO", "LISTO");
       if (settings::assistTap())
-        two(L("Tap the screen", "Ekrana dokun", "Tocca lo schermo"),
-            settings::assistChat() ? L("and let's talk.", "ve sohbet edelim.", "e parliamo.") : L("and talk.", "ve konuş.", "e parla."));
+        two(L("Tap the screen", "Ekrana dokun", "Tocca lo schermo", "Toca la pantalla"),
+            settings::assistChat() ? L("and let's talk.", "ve sohbet edelim.", "e parliamo.", "y hablemos.") : L("and talk.", "ve konuş.", "e parla.", "y habla."));
       else
-        two(L("Hold the screen", "Ekrana basılı tut", "Tieni premuto"),
-            settings::assistChat() ? L("and let's talk.", "ve sohbet edelim.", "e parliamo.") : L("and talk.", "ve konuş.", "e parla."));
+        two(L("Hold the screen", "Ekrana basılı tut", "Tieni premuto", "Mantén pulsado"),
+            settings::assistChat() ? L("and let's talk.", "ve sohbet edelim.", "e parliamo.", "y hablemos.") : L("and talk.", "ve konuş.", "e parla.", "y habla."));
       c.foot = serverName();
       break;
     case AssistState::Listening:
-      c.label = Assistant_Chat() ? L("CHAT", "SOHBET", "CHAT") : L("LISTENING", "DİNLİYORUM", "TI ASCOLTO");
+      c.label = Assistant_Chat() ? L("CHAT", "SOHBET", "CHAT", "CHAT") : L("LISTENING", "DİNLİYORUM", "TI ASCOLTO", "TE ESCUCHO");
       if (Assistant_Chat())
-        two(L("Go ahead...", "Konuş...", "Parla pure..."), L("Tap to end the chat.", "Bitirmek için dokun.", "Tocca per chiudere."));
+        two(L("Go ahead...", "Konuş...", "Parla pure...", "Dime..."), L("Tap to end the chat.", "Bitirmek için dokun.", "Tocca per chiudere.", "Toca para terminar."));
       else if (settings::assistTap())
-        two(L("Go ahead...", "Konuş...", "Parla pure..."), L("I answer at a pause.", "Durunca cevaplarım.", "Rispondo alla pausa."));
+        two(L("Go ahead...", "Konuş...", "Parla pure...", "Dime..."), L("I answer at a pause.", "Durunca cevaplarım.", "Rispondo alla pausa.", "Respondo en la pausa."));
       else
-        two(L("Go ahead...", "Konuş...", "Parla pure..."), L("Let go to send.", "Göndermek için bırak.", "Stacca per inviare."));
-      c.foot = Assistant_Connecting() ? L("connecting...", "bağlanıyor...", "connessione...") : "16 kHz - opus";
+        two(L("Go ahead...", "Konuş...", "Parla pure...", "Dime..."), L("Let go to send.", "Göndermek için bırak.", "Stacca per inviare.", "Suelta para enviar."));
+      c.foot = Assistant_Connecting() ? L("connecting...", "bağlanıyor...", "connessione...", "conectando...") : "16 kHz - opus";
       break;
     case AssistState::Thinking: {
-      c.label = L("THINKING", "DÜŞÜNÜYORUM", "PENSO");
+      c.label = L("THINKING", "DÜŞÜNÜYORUM", "PENSO", "PIENSO");
       String h = Assistant_Heard();
       if (h.length()) c.n = wrap("\"" + h + "\"", max_chars, c.lines, MAX_LINES);
       else two("...", "");
@@ -165,17 +165,17 @@ static Content content(int max_chars)
       break;
     }
     case AssistState::Speaking: {
-      c.label = L("ANSWERING", "CEVAPLIYORUM", "RISPONDO");
+      c.label = L("ANSWERING", "CEVAPLIYORUM", "RISPONDO", "RESPONDO");
       String t = Assistant_Said();
       c.n = wrap(t.length() ? t : String("..."), max_chars, c.lines, MAX_LINES);
-      c.foot = Assistant_Chat() ? L("tap: interrupt", "dokun: kes", "tocca: interrompi")
-                                : L("tap to stop", "durdurmak için dokun", "tocca per interrompere");
+      c.foot = Assistant_Chat() ? L("tap: interrupt", "dokun: kes", "tocca: interrompi", "toca: interrumpir")
+                                : L("tap to stop", "durdurmak için dokun", "tocca per interrompere", "toca para parar");
       break;
     }
     case AssistState::Error:
-      c.label = L("ERROR", "HATA", "ERRORE");
+      c.label = L("ERROR", "HATA", "ERRORE", "ERROR");
       c.n = wrap(Assistant_Error(), max_chars, c.lines, PAGE_LINES);
-      c.foot = L("tap to retry", "tekrar için dokun", "tocca per riprovare");
+      c.foot = L("tap to retry", "tekrar için dokun", "tocca per riprovare", "toca para reintentar");
       break;
   }
   // longer text: three lines at a time, from when this text came; the last page stays (going round again showed the
@@ -340,55 +340,55 @@ static void flatPaint(const BotStyle &, int x, int y, int w, int h, uint16_t c, 
 // Tips and the guide
 
 struct GuidePage {
-  const char *k[3];     // category: en, tr, it
-  const char *l[3][3];  // three phrases, each en, tr, it
+  const char *k[4];     // category: en, tr, it, es
+  const char *l[3][4];  // three phrases, each en, tr, it, es
 };
 static const GuidePage GUIDE[] = {
-  { { "Radio", "Radyo", "Radio" },
-    { { "Play the radio", "Radyoyu aç", "Metti la radio" },
-      { "Play jazz radio", "Caz radyosu aç", "Metti radio jazz" },
-      { "Stop the radio", "Radyoyu kapat", "Spegni la radio" } } },
-  { { "Volume", "Ses", "Volume" },
-    { { "Volume to 30", "Sesi 30 yap", "Volume al 30" },
-      { "Turn it up a bit", "Sesi biraz aç", "Alza un po' il volume" },
-      { "What's the volume?", "Ses kaç?", "A che volume sei?" } } },
-  { { "Alarm", "Alarm", "Sveglia" },
-    { { "Wake me at 7:30", "Beni 7:30'da uyandır", "Svegliami alle 7:30" },
-      { "Turn off the alarm", "Alarmı kapat", "Spegni la sveglia" },
-      { "5 minute timer", "5 dakikalık zamanlayıcı", "Timer di 5 minuti" } } },
-  { { "Look", "Görünüm", "Aspetto" },
-    { { "Switch to Amiga theme", "Amiga temasına geç", "Passa al tema Amiga" },
-      { "Show me the weather", "Hava durumunu göster", "Fammi vedere il meteo" },
-      { "Show the aquarium", "Akvaryumu göster", "Metti l'acquario" } } },
-  { { "Questions", "Sorular", "Domande" },
-    { { "Weather tomorrow?", "Yarın hava nasıl?", "Che tempo fa domani?" },
-      { "Tell me a joke", "Bir fıkra anlat", "Raccontami una barzelletta" },
-      { "What's 12 times 7?", "12 kere 7 kaç?", "Quanto fa 12 per 7?" } } },
+  { { "Radio", "Radyo", "Radio", "Radio" },
+    { { "Play the radio", "Radyoyu aç", "Metti la radio", "Pon la radio" },
+      { "Play jazz radio", "Caz radyosu aç", "Metti radio jazz", "Pon radio jazz" },
+      { "Stop the radio", "Radyoyu kapat", "Spegni la radio", "Apaga la radio" } } },
+  { { "Volume", "Ses", "Volume", "Volumen" },
+    { { "Volume to 30", "Sesi 30 yap", "Volume al 30", "Volumen al 30" },
+      { "Turn it up a bit", "Sesi biraz aç", "Alza un po' il volume", "Sube un poco el volumen" },
+      { "What's the volume?", "Ses kaç?", "A che volume sei?", "¿Qué volumen hay?" } } },
+  { { "Alarm", "Alarm", "Sveglia", "Alarma" },
+    { { "Wake me at 7:30", "Beni 7:30'da uyandır", "Svegliami alle 7:30", "Despiértame a las 7:30" },
+      { "Turn off the alarm", "Alarmı kapat", "Spegni la sveglia", "Apaga la alarma" },
+      { "5 minute timer", "5 dakikalık zamanlayıcı", "Timer di 5 minuti", "Timer de 5 minutos" } } },
+  { { "Look", "Görünüm", "Aspetto", "Aspecto" },
+    { { "Switch to Amiga theme", "Amiga temasına geç", "Passa al tema Amiga", "Pon el tema Amiga" },
+      { "Show me the weather", "Hava durumunu göster", "Fammi vedere il meteo", "Enséñame el tiempo" },
+      { "Show the aquarium", "Akvaryumu göster", "Metti l'acquario", "Pon el acuario" } } },
+  { { "Questions", "Sorular", "Domande", "Preguntas" },
+    { { "Weather tomorrow?", "Yarın hava nasıl?", "Che tempo fa domani?", "¿Lloverá mañana?" },
+      { "Tell me a joke", "Bir fıkra anlat", "Raccontami una barzelletta", "Cuéntame un chiste" },
+      { "What's 12 times 7?", "12 kere 7 kaç?", "Quanto fa 12 per 7?", "¿Cuánto es 12 por 7?" } } },
 };
 static const int GUIDE_N = sizeof(GUIDE) / sizeof(GUIDE[0]);
 // short enough for every theme's foot line (20 characters)
-static const char *const TIPS[][3] = {
-  { "Play jazz radio", "Caz radyosu aç", "Metti radio jazz" },
-  { "5 minute timer", "5 dakika sayaç", "Timer di 5 minuti" },
-  { "Volume to 30", "Sesi 30 yap", "Volume al 30" },
-  { "Switch to Amiga", "Amiga temasına geç", "Passa al tema Amiga" },
-  { "Wake me at 7", "Beni 7'de uyandır", "Svegliami alle 7" },
-  { "Weather tomorrow?", "Yarın hava nasıl?", "Che tempo fa domani?" },
+static const char *const TIPS[][4] = {
+  { "Play jazz radio", "Caz radyosu aç", "Metti radio jazz", "Pon radio jazz" },
+  { "5 minute timer", "5 dakika sayaç", "Timer di 5 minuti", "Timer de 5 minutos" },
+  { "Volume to 30", "Sesi 30 yap", "Volume al 30", "Volumen al 30" },
+  { "Switch to Amiga", "Amiga temasına geç", "Passa al tema Amiga", "Pon el tema Amiga" },
+  { "Wake me at 7", "Beni 7'de uyandır", "Svegliami alle 7", "Despiértame a las 7" },
+  { "Weather tomorrow?", "Yarın hava nasıl?", "Che tempo fa domani?", "¿Lloverá mañana?" },
 };
 
 static bool guide_open = false;
 static int guide_page = 0;
 static uint32_t guide_ms = 0;  // last touch in the guide
 
-static const char *K(const char *const v[3]) { return L(v[0], v[1], v[2]); }
+static const char *K(const char *const v[4]) { return L(v[0], v[1], v[2], v[3]); }
 static String tip(uint32_t t)
 {
   const char *const *v = TIPS[(t / 4000) % (sizeof(TIPS) / sizeof(TIPS[0]))];
-  return String("\"") + L(v[0], v[1], v[2]) + "\"";
+  return String("\"") + L(v[0], v[1], v[2], v[3]) + "\"";
 }
 static String phrase(int i) { return String("\"") + K(GUIDE[guide_page].l[i]) + "\""; }
-static const char *TRY() { return L("Try:", "Dene:", "Prova:"); }
-static const char *TURN() { return L("tap the sides to turn", "çevirmek için kenarlara dokun", "tocca i lati per sfogliare"); }
+static const char *TRY() { return L("Try:", "Dene:", "Prova:", "Prueba:"); }
+static const char *TURN() { return L("tap the sides to turn", "çevirmek için kenarlara dokun", "tocca i lati per sfogliare", "toca los lados para pasar"); }
 
 static bool showsKey(AssistState s) { return s == AssistState::Ready; }
 
@@ -474,7 +474,7 @@ static void drawVfd(AssistState s, uint32_t t, const char *hhmm, bool use_bot)
   }
   const int X = 236;
   Content c = content(21);
-  int x = text(L("ASSISTANT ", "ASİSTAN ", "ASSISTENTE "), X, 10, 2, 2, DIM_INK);
+  int x = text(L("ASSISTANT ", "ASİSTAN ", "ASSISTENTE ", "ASISTENTE "), X, 10, 2, 2, DIM_INK);
   const Ink red = { K_HI, K_GLOW, NONE };  // the highlights in KITT's red, not the theme's magenta
   text(c.label, x + 4, 10, 2, 2, red);
   text(hhmm, W - 10 - textWidth(hhmm, 2), 10, 2, 2, LIT_INK);
@@ -521,13 +521,13 @@ static void c64Guide(uint32_t t)
   setStyle({ &C64_FONT, false, false, false });
   const int X = 20;
   auto row = [&](const String &str, int r, uint16_t col) { return text(str.c_str(), X, 14 + r * 18, 2, 2, Ink{ col }); };
-  row(L("WHAT YOU CAN SAY", "NE DİYEBİLİRSİN", "COSA PUOI DIRMI"), 0, C_LBLUE);
+  row(L("WHAT YOU CAN SAY", "NE DİYEBİLİRSİN", "COSA PUOI DIRMI", "QUÉ PUEDES DECIR"), 0, C_LBLUE);
   String pg = String(K(GUIDE[guide_page].k)) + " " + (guide_page + 1) + "/" + GUIDE_N;
   text(pg.c_str(), W - 22 - textWidth(pg.c_str(), 2), 14, 2, 2, Ink{ C_YELLOW });
   row("LIST", 1, C_LBLUE);
   for (int i = 0; i < 3; i++) row(String((i + 1) * 10) + " " + phrase(i), 2 + i, C_WHITE);
   row("READY.", 6, C_LBLUE);
-  int e = row(L("< > TURN", "< > ÇEVİR", "< > SFOGLIA"), 7, C_LBLUE);
+  int e = row(L("< > TURN", "< > ÇEVİR", "< > SFOGLIA", "< > PASAR"), 7, C_LBLUE);
   if ((t / 400) % 2 == 0) rect(e + 4, 14 + 7 * 18, 16, 16, C_LBLUE);
   c64Key();
 }
@@ -552,7 +552,7 @@ static void drawC64(AssistState s, uint32_t t, const char *hhmm, bool use_bot)
   Content c = content(25);
   auto row = [&](const String &str, int r, uint16_t col) { return text(str.c_str(), X, 14 + r * 18, 2, 2, Ink{ col }); };
   int tw = textWidth(hhmm, 2);
-  text(L("**** ASSISTANT ****", "**** ASİSTAN ****", "**** ASSISTENTE ****"), X, 14, 2, 2, Ink{ C_LBLUE });
+  text(L("**** ASSISTANT ****", "**** ASİSTAN ****", "**** ASSISTENTE ****", "**** ASISTENTE ****"), X, 14, 2, 2, Ink{ C_LBLUE });
   text(hhmm, W - 16 - tw, 14, 2, 2, Ink{ C_LBLUE });
   bool cur = (t / 400) % 2 == 0;
   auto cursor = [&](int x, int r) {
@@ -579,7 +579,7 @@ static void drawC64(AssistState s, uint32_t t, const char *hhmm, bool use_bot)
     row(line(c, 1), 3, C_WHITE);
     row(line(c, 2), 4, C_WHITE);
     row("SEARCHING FOR", 5, C_LBLUE);
-    int e = row(L("THE ANSWER", "CEVAP", "LA RISPOSTA"), 6, C_LBLUE);
+    int e = row(L("THE ANSWER", "CEVAP", "LA RISPOSTA", "LA RESPUESTA"), 6, C_LBLUE);
     cursor(e, 6);
     return;
   }
@@ -591,7 +591,7 @@ static void drawC64(AssistState s, uint32_t t, const char *hhmm, bool use_bot)
   else if (s == AssistState::Listening || s == AssistState::Ready) cursor(e, 4);
   else row(c.foot, 6, C_LGREY);
   if (showsKey(s)) {
-    row(L("TRY:", "DENE:", "PROVA:"), 6, C_LBLUE);
+    row(L("TRY:", "DENE:", "PROVA:", "PRUEBA:"), 6, C_LBLUE);
     row(tip(t), 7, C_YELLOW);
     c64Key();
   }
@@ -627,7 +627,7 @@ static void amigaGuide()
   for (int y = 4; y < 19; y += 3) rect(280, y, 350, 1, A_BG);
   rect(4, 3, 18, 16, A_BG);
   rect(9, 8, 8, 6, A_WHITE);
-  text(L("What you can say", "Ne diyebilirsin", "Cosa puoi dirmi"), 30, 3, 2, 2, Ink{ A_BLACK });
+  text(L("What you can say", "Ne diyebilirsin", "Cosa puoi dirmi", "Qué puedes decir"), 30, 3, 2, 2, Ink{ A_BLACK });
   int x = 8;
   for (int i = 0; i < GUIDE_N; i++) {
     const char *k = K(GUIDE[i].k);
@@ -641,7 +641,7 @@ static void amigaGuide()
     text(phrase(i).c_str(), 36, 70 + i * 26, 2, 2, Ink{ A_BLACK });  // shadow
     text(phrase(i).c_str(), 34, 68 + i * 26, 2, 2, Ink{ A_WHITE });
   }
-  amigaButton(556, 140, 76, 26, L("Close", "Kapat", "Esci"), false);
+  amigaButton(556, 140, 76, 26, L("Close", "Kapat", "Esci", "Salir"), false);
   text(TURN(), 16, 150, 2, 2, Ink{ A_BLACK });
 }
 
@@ -656,7 +656,7 @@ static void drawAmiga(AssistState s, uint32_t t, const char *hhmm, bool use_bot)
   for (int y = 4; y < 19; y += 3) rect(220, y, 340, 1, A_BG);
   rect(4, 3, 18, 16, A_BG);
   rect(9, 8, 8, 6, A_WHITE);
-  text(L("ASSISTANT", "ASİSTAN", "ASSISTENTE"), 30, 3, 2, 2, Ink{ A_BLACK });
+  text(L("ASSISTANT", "ASİSTAN", "ASSISTENTE", "ASISTENTE"), 30, 3, 2, 2, Ink{ A_BLACK });
   rect(566, 3, 30, 16, A_BG);
   rect(572, 6, 12, 8, A_WHITE);
   rect(602, 3, 34, 16, A_BG);
@@ -748,7 +748,7 @@ static void atariGuide()
   for (int i = 0; i < GUIDE_N; i++) rect(W - 30 - (GUIDE_N - i) * 22, 20, 16, 14, i == guide_page ? T_GREEN : T_PF);  // the page, as score blocks
   static const uint16_t BANDS[3] = { rgb(252, 252, 104), rgb(252, 156, 92), rgb(212, 92, 92) };
   for (int i = 0; i < 3; i++) text(phrase(i).c_str(), 16, 52 + i * 28, 3, 3, Ink{ BANDS[i] });
-  text(L("< tap the sides >", "< kenarlara dokun >", "< tocca i lati >"), 16, 144, 2, 2, Ink{ T_DIM });
+  text(L("< tap the sides >", "< kenarlara dokun >", "< tocca i lati >", "< toca los lados >"), 16, 144, 2, 2, Ink{ T_DIM });
   atariKey(true);
 }
 

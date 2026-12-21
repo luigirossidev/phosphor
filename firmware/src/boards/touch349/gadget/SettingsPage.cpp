@@ -90,7 +90,7 @@ button.warn:hover { border-color: var(--hot); color: var(--hot); }
     <h2 id="t-disp">Display</h2>
     <div class="row" style="flex-wrap:wrap;gap:18px">
       <div class="shrink"><label id="t-lang">Language</label>
-        <div class="seg" id="lang"><button data-v="en">English</button><button data-v="tr">Türkçe</button><button data-v="it">Italiano</button></div></div>
+        <div class="seg" id="lang"><button data-v="en">English</button><button data-v="tr">Türkçe</button><button data-v="it">Italiano</button><button data-v="es">Español</button></div></div>
       <div class="shrink"><label id="t-clock">Clock</label>
         <div class="seg" id="h24"><button data-v="1">24 h</button><button data-v="0">12 h</button></div></div>
       <div class="shrink"><label id="t-unit">Temperature</label>
@@ -209,6 +209,55 @@ const IT = {
   't-assist': 'Assistente', 't-assist-look': 'Aspetto', 't-talk': 'Conversazione', 't-talk-single': 'Una domanda', 't-talk-chat': 'Chat', 't-press': 'Per iniziare', 't-press-hold': 'Tieni premuto', 't-press-tap': 'Tocca', 't-wake': 'Parola di attivazione ("Ciao KITT" o "Hey KITT")', 't-wake-off': 'Spenta', 't-wake-on': 'Accesa', 't-wake-hint': 'Accesa: di’ la parola di attivazione da qualsiasi pagina e l’assistente ascolta. Il microfono resta acceso; si ferma mentre suonano la radio o altri suoni.', 't-talk-hint': 'Una domanda: risponde, poi aspetta te. Chat: dopo ogni risposta ascolta di nuovo, finché non tocchi lo schermo, lo saluti o resti in silenzio per 20 secondi. Con il tocco risponde quando fai una pausa; tenendo premuto, quando stacchi il dito (in chat tenere premuto serve solo ad aprirla).', 't-ota': 'Server (indirizzo OTA di xiaozhi)', 't-ota-hint': 'La prima volta il dispositivo mostra un codice di 6 cifre: inseriscilo su xiaozhi.me (o sul tuo server) per collegarlo. Va bene anche un server xiaozhi open source: scrivi qui il suo indirizzo OTA.',
   't-st-name': 'Nome (16 lettere)', 't-into': 'Aggiungi al gruppo', 't-codec': 'Il dispositivo riproduce solo stream MP3 e AAC. Le stazioni con ? non dichiarano il formato: provale prima.'
 };
+const ES = {
+  't-games': 'Juegos',
+  't-cards': 'Juego de cartas en la página Juegos',
+  't-cards-sette': 'Siete y medio',
+  't-cards-bj': '21 (Blackjack)',
+  't-cards-hint': 'El siete y medio se juega con cartas napolitanas: acércate lo más posible a 7½ sin pasarte; en caso de empate gana la banca. El 21 es el blackjack con cartas francesas.',
+  't-title': 'Ajustes',
+  't-sub': 'Los cambios se aplican en el dispositivo en cuanto pulsas Guardar.',
+  't-loc': 'Ubicación',
+  't-now': 'Tiempo y hora de',
+  't-disp': 'Pantalla',
+  't-lang': 'Idioma',
+  't-clock': 'Reloj',
+  't-unit': 'Temperatura',
+  't-night': 'Modo noche (pantalla al 15%)',
+  't-saver': 'Ahorro de batería (menos luz, escenas más lentas)',
+  't-saver-low': 'Por debajo del 20%',
+  't-saver-on': 'Siempre',
+  't-saver-off': 'Desactivado',
+  't-alarm': 'Alarma',
+  't-days': 'Días en que suena',
+  't-days-hint': 'Si no eliges ninguno, decide la campana del reloj: cada día, laborables, una vez o apagada. Si eliges días, la campana tiene también un paso para ellos. La hora y el encendido se ajustan en el reloj.',
+  't-pages': 'Páginas',
+  't-pages-hint': 'Las páginas que recorres en el dispositivo. Desmarca las que no quieras; el reloj y esta página de ajustes se quedan siempre.',
+  't-pomo': 'Timer de concentración (minutos)',
+  't-focus': 'Concentración',
+  't-short': 'Pausa corta',
+  't-long': 'Pausa larga',
+  't-radio': 'Radio',
+  't-radio-hint': 'Cada grupo es un botón en la pantalla de la radio (hasta 7). Al tocar de nuevo un botón pasas a la siguiente emisora del grupo.',
+  't-assist': 'Asistente',
+  't-assist-look': 'Aspecto',
+  't-talk': 'Conversación',
+  't-talk-single': 'Una pregunta',
+  't-talk-chat': 'Chat',
+  't-press': 'Para empezar',
+  't-press-hold': 'Mantén pulsado',
+  't-press-tap': 'Toca',
+  't-wake': 'Palabra de activación ("Hey KITT")',
+  't-wake-off': 'Desactivada',
+  't-wake-on': 'Activada',
+  't-wake-hint': 'Activada: di la palabra de activación en cualquier página y el asistente escucha. El micrófono queda encendido; se detiene mientras suenan la radio u otros sonidos.',
+  't-talk-hint': 'Una pregunta: responde y luego te espera. Chat: después de cada respuesta vuelve a escuchar, hasta que toques la pantalla, te despidas o guardes silencio 20 segundos. Con un toque responde cuando haces una pausa; manteniendo pulsado, cuando levantas el dedo (en el chat, mantener pulsado solo sirve para abrirlo).',
+  't-ota': 'Servidor (dirección OTA de xiaozhi)',
+  't-ota-hint': 'La primera vez el dispositivo muestra un código de 6 cifras: introdúcelo en xiaozhi.me (o en tu servidor) para vincularlo. También sirve un servidor xiaozhi de código abierto: escribe aquí su dirección OTA.',
+  't-st-name': 'Nombre (16 letras)',
+  't-into': 'Añadir al grupo',
+  't-codec': 'El dispositivo solo reproduce streams MP3 y AAC. Las emisoras con ? no indican el formato: pruébalas antes.'
+};
 const EN = {};
 document.querySelectorAll('[id^="t-"]').forEach(e => EN[e.id] = e.textContent);
 const W = {
@@ -220,7 +269,10 @@ const W = {
         exp: 'Listeyi dışa aktar', imp: 'Listeyi içe aktar', modeS: 'Ara', modeU: 'Yayın adresi', loading: 'Aranıyor…', unsaved: 'Henüz kaydedilmedi', try: 'önce dene' },
   it: { search: 'Cerca', city: 'Cerca una città', st: 'Nome stazione, genere o paese', save: 'Salva', saved: 'Salvato. Il dispositivo è aggiornato.',
         add: 'Aggiungi', test: '▶ Prova', group: '+ Gruppo', del: 'Elimina', none: 'Ancora nessuna stazione', found0: 'Nessun risultato', testing: 'In riproduzione sul dispositivo…',
-        exp: 'Esporta lista', imp: 'Importa lista', modeS: 'Cerca', modeU: 'URL dello stream', loading: 'Ricerca…', unsaved: 'Non ancora salvato', try: 'provala prima' }
+        exp: 'Esporta lista', imp: 'Importa lista', modeS: 'Cerca', modeU: 'URL dello stream', loading: 'Ricerca…', unsaved: 'Non ancora salvato', try: 'provala prima' },
+  es: { search: 'Buscar', city: 'Busca una ciudad', st: 'Nombre de emisora, género o país', save: 'Guardar', saved: 'Guardado. El dispositivo está actualizado.',
+        add: 'Añadir', test: '▶ Probar', group: '+ Grupo', del: 'Eliminar', none: 'Aún no hay emisoras', found0: 'Sin resultados', testing: 'Sonando en el dispositivo…',
+        exp: 'Exportar lista', imp: 'Importar lista', modeS: 'Buscar', modeU: 'URL del stream', loading: 'Buscando…', unsaved: 'Sin guardar', try: 'pruébala antes' }
 };
 const w = k => (W[S.lang] || W.en)[k];
 
@@ -252,7 +304,7 @@ function seg(id, val, onPick) {
   });
 }
 function texts() {
-  const T = S.lang === 'tr' ? TR : S.lang === 'it' ? IT : EN;
+  const T = S.lang === 'tr' ? TR : S.lang === 'it' ? IT : S.lang === 'es' ? ES : EN;
   for (const id in T) { const e = document.getElementById(id); if (e) e.textContent = T[id]; }
   document.documentElement.lang = S.lang;
   $('#city-go').textContent = $('#st-go').textContent = w('search');
@@ -305,12 +357,12 @@ function render() {
   $('#add-group').disabled = S.groups.length >= 7;
   fillGroupSelect();
 }
-const PAGES = [['clock', 'Clock', 'Saat', 'Orologio', 1], ['radio', 'Radio', 'Radyo', 'Radio'], ['assistant', 'Assistant', 'Asistan', 'Assistente'], ['weather', 'Weather', 'Hava durumu', 'Meteo'],
-  ['timer', 'Timer', 'Sayaç', 'Timer'], ['study', 'Focus', 'Odak', 'Focus'], ['move', 'Move', 'Hareket', 'Movimento'], ['hourglass', 'Hourglass', 'Kum saati', 'Clessidra'],
-  ['aquarium', 'Fish tank', 'Akvaryum', 'Acquario'], ['snow', 'Snow', 'Kar', 'Neve'], ['fire', 'Fireplace', 'Şömine', 'Camino'],
-  ['sea', 'Lighthouse', 'Fener', 'Faro'], ['wave', 'Ship', 'Gemi', 'Nave'], ['lava', 'Lava lamp', 'Lav lambası', 'Lampada lava'],
-  ['tools', 'Tools', 'Araçlar', 'Strumenti'], ['play', 'Play', 'Oyun', 'Giochi'], ['settings', 'Settings', 'Ayarlar', 'Impostazioni', 1]];
-const DAYS = { en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], tr: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'], it: ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'] };
+const PAGES = [['clock', 'Clock', 'Saat', 'Orologio', 'Reloj', 1], ['radio', 'Radio', 'Radyo', 'Radio', 'Radio'], ['assistant', 'Assistant', 'Asistan', 'Assistente', 'Asistente'], ['weather', 'Weather', 'Hava durumu', 'Meteo', 'Tiempo'],
+  ['timer', 'Timer', 'Sayaç', 'Timer', 'Timer'], ['study', 'Focus', 'Odak', 'Focus', 'Concentración'], ['move', 'Move', 'Hareket', 'Movimento', 'Movimiento'], ['hourglass', 'Hourglass', 'Kum saati', 'Clessidra', 'Reloj de arena'],
+  ['aquarium', 'Fish tank', 'Akvaryum', 'Acquario', 'Acuario'], ['snow', 'Snow', 'Kar', 'Neve', 'Nieve'], ['fire', 'Fireplace', 'Şömine', 'Camino', 'Chimenea'],
+  ['sea', 'Lighthouse', 'Fener', 'Faro', 'Faro'], ['wave', 'Ship', 'Gemi', 'Nave', 'Barco'], ['lava', 'Lava lamp', 'Lav lambası', 'Lampada lava', 'Lámpara de lava'],
+  ['tools', 'Tools', 'Araçlar', 'Strumenti', 'Utilidades'], ['play', 'Play', 'Oyun', 'Giochi', 'Juegos'], ['settings', 'Settings', 'Ayarlar', 'Impostazioni', 'Ajustes', 1]];
+const DAYS = { en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], tr: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'], it: ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'], es: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] };
 function renderDays() {
   const box = $('#days'), on = new Set(S.days || '');
   box.innerHTML = '';
@@ -326,7 +378,7 @@ function renderDays() {
 function renderPages() {
   const hidden = new Set((S.hide || '').split(',').filter(Boolean)), box = $('#pages');
   box.innerHTML = '';
-  PAGES.forEach(([key, en, tr, it, locked]) => {
+  PAGES.forEach(([key, en, tr, it, es, locked]) => {
     const l = document.createElement('label'), c = document.createElement('input');
     c.type = 'checkbox'; c.checked = locked || !hidden.has(key); c.disabled = !!locked;
     l.className = c.checked ? '' : 'off';
@@ -335,7 +387,7 @@ function renderPages() {
       S.hide = PAGES.filter(p => hidden.has(p[0])).map(p => p[0]).join(',');
       l.className = c.checked ? '' : 'off'; dirty();
     };
-    l.append(c, S.lang === 'tr' ? tr : S.lang === 'it' ? it : en);
+    l.append(c, S.lang === 'tr' ? tr : S.lang === 'it' ? it : S.lang === 'es' ? es : en);
     box.appendChild(l);
   });
 }

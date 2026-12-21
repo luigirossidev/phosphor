@@ -704,10 +704,10 @@ void Touch349Board::checkButtons(uint32_t now_ms)
     if (!boot_held_ && !boot_mid_ && now_ms - boot_down_ms_ >= WAKE_TOGGLE_HOLD_MS) {
       boot_mid_ = true;  // tell what letting go does now, over the page while the key is held
       setDisplayOn(true);
-      setOverlayNotice(settings::assistWake() ? L("Wake word: on", "Uyandırma sözcüğü: açık", "Parola di attivazione: accesa")
-                                              : L("Wake word: off", "Uyandırma sözcüğü: kapalı", "Parola di attivazione: spenta"),
-                       settings::assistWake() ? L("Let go: off · hold 5 s: Wi-Fi reset", "Bırak: kapat · 5 sn: Wi-Fi sıfırla", "Rilascia: spegni · 5 s: reset Wi-Fi")
-                                              : L("Let go: on · hold 5 s: Wi-Fi reset", "Bırak: aç · 5 sn: Wi-Fi sıfırla", "Rilascia: accendi · 5 s: reset Wi-Fi"),
+      setOverlayNotice(settings::assistWake() ? L("Wake word: on", "Uyandırma sözcüğü: açık", "Parola di attivazione: accesa", "Palabra de activación: sí")
+                                              : L("Wake word: off", "Uyandırma sözcüğü: kapalı", "Parola di attivazione: spenta", "Palabra de activación: no"),
+                       settings::assistWake() ? L("Let go: off · hold 5 s: Wi-Fi reset", "Bırak: kapat · 5 sn: Wi-Fi sıfırla", "Rilascia: spegni · 5 s: reset Wi-Fi", "Suelta: apagar · 5 s: borrar Wi-Fi")
+                                              : L("Let go: on · hold 5 s: Wi-Fi reset", "Bırak: aç · 5 sn: Wi-Fi sıfırla", "Rilascia: accendi · 5 s: reset Wi-Fi", "Suelta: activar · 5 s: borrar Wi-Fi"),
                        true, 0);
     }
     if (!boot_held_ && now_ms - boot_down_ms_ >= WIFI_RESET_HOLD_MS) {
@@ -715,7 +715,7 @@ void Touch349Board::checkButtons(uint32_t now_ms)
       notice_hold_ = false;
       notice_until_ms_ = 0;
       setDisplayOn(true);
-      showNotice(L("Resetting Wi-Fi", "Wi-Fi sıfırlanıyor", "Reset del Wi-Fi"), L("Bluetooth setup will open", "Bluetooth kurulumu açılacak", "Si aprirà la configurazione Bluetooth"));
+      showNotice(L("Resetting Wi-Fi", "Wi-Fi sıfırlanıyor", "Reset del Wi-Fi", "Borrando el Wi-Fi"), L("Bluetooth setup will open", "Bluetooth kurulumu açılacak", "Si aprirà la configurazione Bluetooth", "Se abrirá la configuración Bluetooth"));
       delay(1500);
       Net_ResetWifi();
     }
@@ -726,10 +726,10 @@ void Touch349Board::checkButtons(uint32_t now_ms)
     boot_mid_ = false;
     if (mid) {
       bool on = Wake_Toggle();
-      setOverlayNotice(on ? L("Wake word: on", "Uyandırma sözcüğü: açık", "Parola di attivazione: accesa")
-                          : L("Wake word: off", "Uyandırma sözcüğü: kapalı", "Parola di attivazione: spenta"),
-                       on ? L("Say \"Hey KITT\" from any page", "Herhangi bir sayfada \"Hey KITT\" de", "Di' \"Ciao KITT\" da ogni pagina")
-                          : L("The microphone is off", "Mikrofon kapalı", "Il microfono è spento"),
+      setOverlayNotice(on ? L("Wake word: on", "Uyandırma sözcüğü: açık", "Parola di attivazione: accesa", "Palabra de activación: sí")
+                          : L("Wake word: off", "Uyandırma sözcüğü: kapalı", "Parola di attivazione: spenta", "Palabra de activación: no"),
+                       on ? L("Say \"Hey KITT\" from any page", "Herhangi bir sayfada \"Hey KITT\" de", "Di' \"Ciao KITT\" da ogni pagina", "Di \"Hey KITT\" en cualquier página")
+                          : L("The microphone is off", "Mikrofon kapalı", "Il microfono è spento", "El micrófono está apagado"),
                        false, 1500);
     } else if (tap && Gadget_ButtonPressed()) {
       // stopped the alarm

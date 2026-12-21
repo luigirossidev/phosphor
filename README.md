@@ -62,7 +62,7 @@ Find stations on the settings page through [Radio Browser](https://www.radio-bro
 ## Voice assistant
 
 A page you talk to, over the open [xiaozhi](https://github.com/78/xiaozhi-esp32) protocol: ask a question, chat, or
-have it run the board. It answers in your language (English, Turkish or Italian, from the board's language setting).
+have it run the board. It answers in your language (English, Turkish, Italian or Spanish, from the board's language setting).
 
 - **Link it once:** the first time, the page shows a 6-digit code. Add it to your account at
   [xiaozhi.me](https://xiaozhi.me) and the board is linked. A self-hosted
@@ -151,7 +151,7 @@ menu (in a game, from the pause or title screen).
 
 ![The Settings page, Amiga-style](media/screens/settings-amiga.png)
 
-The last page. Look, clock style, temperature unit, language (English, Turkish or Italian), brightness, city, auto page turn,
+The last page. Look, clock style, temperature unit, language (English, Turkish, Italian or Spanish), brightness, city, auto page turn,
 holiday lights, night dimming, which pages show, help pages for every gesture, Wi-Fi (with a QR code that opens the
 settings page on your phone), Pair app (shows the PIN again, Wi-Fi kept) and About (Bluetooth name, version, IP address, signal, battery, time since the last restart, updates).
 
@@ -172,7 +172,7 @@ V2; V1 is untested: see the note at the top) and a USB-C data cable.
    a phone or computer on the same Wi-Fi. If the phone cannot open `.local` addresses (some Android phones), use the
    board's IP address: **Settings > Wi-Fi** on the board shows it and a QR code for the settings page. There you set:
    - **City:** search by name; weather and the time zone follow it.
-   - **Language:** English, Turkish or Italian screen texts.
+   - **Language:** English, Turkish, Italian or Spanish screen texts.
    - **Clock:** 12 or 24 hour.
    - **Battery saver:** by itself below 20% (the default), always on, or off. It dims the screen, slows the scenes and
      runs the processor at a third of its speed; games, the radio and the alarm are not slowed.

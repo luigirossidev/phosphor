@@ -38,15 +38,15 @@ static Sky skyFromCode(int code)
 const char *Weather_SkyName(Sky s)
 {
   switch (s) {
-    case Sky::Clear: return L("CLEAR", "AÇIK", "SERENO");
-    case Sky::PartCloud: return L("PARTLY CLOUDY", "PARÇALI", "POCO NUVOLOSO");
-    case Sky::Cloud: return L("CLOUDY", "BULUTLU", "NUVOLOSO");
-    case Sky::Fog: return L("FOG", "SİSLİ", "NEBBIA");
-    case Sky::Drizzle: return L("DRIZZLE", "ÇİSELEME", "PIOVIGGINE");
-    case Sky::Rain: return L("RAIN", "YAĞMUR", "PIOGGIA");
-    case Sky::Shower: return L("SHOWERS", "SAĞANAK", "ROVESCI");
-    case Sky::Snow: return L("SNOW", "KAR", "NEVE");
-    case Sky::Storm: return L("STORM", "FIRTINA", "TEMPORALE");
+    case Sky::Clear: return L("CLEAR", "AÇIK", "SERENO", "DESPEJADO");
+    case Sky::PartCloud: return L("PARTLY CLOUDY", "PARÇALI", "POCO NUVOLOSO", "POCO NUBOSO");
+    case Sky::Cloud: return L("CLOUDY", "BULUTLU", "NUVOLOSO", "NUBLADO");
+    case Sky::Fog: return L("FOG", "SİSLİ", "NEBBIA", "NIEBLA");
+    case Sky::Drizzle: return L("DRIZZLE", "ÇİSELEME", "PIOVIGGINE", "LLOVIZNA");
+    case Sky::Rain: return L("RAIN", "YAĞMUR", "PIOGGIA", "LLUVIA");
+    case Sky::Shower: return L("SHOWERS", "SAĞANAK", "ROVESCI", "CHUBASCOS");
+    case Sky::Snow: return L("SNOW", "KAR", "NEVE", "NIEVE");
+    case Sky::Storm: return L("STORM", "FIRTINA", "TEMPORALE", "TORMENTA");
     default: return "---";
   }
 }

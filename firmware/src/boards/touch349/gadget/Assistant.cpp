@@ -1217,11 +1217,11 @@ static void assistTask(void *)
       if (++ws_fails >= 2) have_conn = false;  // maybe a stale token: ask the OTA address again
       if (st == AssistState::Listening) Mic_Stop();
       if (st == AssistState::Listening || st == AssistState::Thinking)
-        fail(L("server not reachable", "sunucuya ulaşılamadı", "server non raggiungibile"));
+        fail(L("server not reachable", "sunucuya ulaşılamadı", "server non raggiungibile", "servidor no disponible"));
     }
     if (session && (listen_sent || st == AssistState::Thinking)) flushQueue();
-    if (st == AssistState::Thinking && millis() - st_ms > ANSWER_MS) fail(L("no answer", "cevap yok", "nessuna risposta"));
-    if (st == AssistState::Thinking && !session && !connecting) fail(L("connection lost", "bağlantı koptu", "connessione persa"));
+    if (st == AssistState::Thinking && millis() - st_ms > ANSWER_MS) fail(L("no answer", "cevap yok", "nessuna risposta", "sin respuesta"));
+    if (st == AssistState::Thinking && !session && !connecting) fail(L("connection lost", "bağlantı koptu", "connessione persa", "conexión perdida"));
     if (st == AssistState::Speaking && !ws_open) {
       speakEnd();
       setState(AssistState::Ready);
@@ -1281,7 +1281,7 @@ void Assistant_Enter()
     strlcpy(ota_url, url.c_str(), sizeof(ota_url));
     if (st != AssistState::Off && st != AssistState::Listening && st != AssistState::Speaking) st = AssistState::Off;
   }
-  strlcpy(lang_tag, L("en-US", "tr-TR", "it-IT"), sizeof(lang_tag));
+  strlcpy(lang_tag, L("en-US", "tr-TR", "it-IT", "es-ES"), sizeof(lang_tag));
   active = true;
   if (!task) {
     // libopus works on the stack: 48 KB in PSRAM keeps internal RAM for TLS (the TCB stays internal)

@@ -89,7 +89,7 @@ struct Resolved {
   uint8_t bot;  // accent dots one row below
 };
 
-// Maps a code point onto a glyph of the font: upper case, Turkish and Italian accents kept, other accents dropped.
+// Maps a code point onto a glyph of the font: upper case, Turkish, Italian and Spanish accents kept, other accents dropped.
 static Resolved resolve(uint32_t cp)
 {
   if (cp >= 'a' && cp <= 'z') {
@@ -110,6 +110,12 @@ static Resolved resolve(uint32_t cp)
     case 0xCC: case 0xEC: return { 'I', 0x08, 0 };    // Ì ì
     case 0xD2: case 0xF2: return { 'O', 0x08, 0 };    // Ò ò
     case 0xD9: case 0xF9: return { 'U', 0x08, 0 };    // Ù ù
+    // Spanish: acute accents, and the tilde as a bar over the N.
+    case 0xC1: case 0xE1: return { 'A', 0x02, 0 };    // Á á
+    case 0xCD: case 0xED: return { 'I', 0x02, 0 };    // Í í
+    case 0xD3: case 0xF3: return { 'O', 0x02, 0 };    // Ó ó
+    case 0xDA: case 0xFA: return { 'U', 0x02, 0 };    // Ú ú
+    case 0xD1: case 0xF1: return { 'N', 0x0E, 0 };    // Ñ ñ
     case 0x2018: case 0x2019: case 0x60: case 0xB4: return { '\'', 0, 0 };
     case 0x201C: case 0x201D: return { '"', 0, 0 };
     case 0x2013: case 0x2014: return { '-', 0, 0 };

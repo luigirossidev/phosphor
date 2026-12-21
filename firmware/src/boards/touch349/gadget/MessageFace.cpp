@@ -86,7 +86,7 @@ static Fitted fit(const String &s, const Size *sizes, int k, int width)
   return f;
 }
 
-static const char *untitled() { return L("Message", "Mesaj", "Messaggio"); }
+static const char *untitled() { return L("Message", "Mesaj", "Messaggio", "Mensaje"); }
 
 // ---------------------------------------------------------------------------------------------------------------
 // VFD: a departure board. The envelope blinks, the title in the accent color, the time; the text on a grid of

@@ -174,40 +174,40 @@ void addCard(Hand &h, uint32_t when)
 // ---------------------------------------------------------------------------------------------------------------------
 
 struct Line {
-  const char *en, *tr, *it;
+  const char *en, *tr, *it, *es;
 };
 
-const Line LINES_START[] = { { "Ten hands. Seven and a half, not a hair more.", "On el. Yedi buçuk, fazlası yok.", "Dieci mani. Sette e mezzo, non di più." },
-                             { "Neapolitan cards. Now it's serious.", "Napoli kartları. Artık ciddiyiz.", "Carte napoletane. Si fa sul serio." } };
-const Line LINES_DEAL[] = { { "One each. No tricks.", "Birer tane. Hile yok.", "Una a testa. Niente trucchi." },
-                            { "Let's see what luck brings.", "Bakalım şans ne getirecek.", "Vediamo che dice la sorte." },
-                            { "Shuffled by hand. Mine.", "Elle karıştırdım. Hem de benim elimle.", "Mescolate a mano. La mia." } };
-const Line LINES_HIT[] = { { "Another one? Brave.", "Bir tane daha mı? Cesursun.", "Un'altra? Coraggioso." },
-                           { "Greedy. I like it.", "Açgözlü. Hoşuma gitti.", "Ingordo. Mi piace." },
-                           { "Knock knock. Who's there? A card.", "Tık tık. Kim o? Kart.", "Toc toc. Chi è? Una carta." } };
-const Line LINES_PBUST[] = { { "Busted! Delicious.", "Patladın! Nefis.", "Sballato! Delizioso." }, { "The house thanks you.", "Kasa teşekkür eder.", "Il banco ringrazia." } };
-const Line LINES_DBUST[] = { { "Oh no... I busted.", "Olamaz... patladım.", "Mannaggia... ho sballato." }, { "That was not in the plan.", "Bu planda yoktu.", "Questo non era previsto." } };
-const Line LINES_PREALE[] = { { "Royal seven and a half?! Who tipped you?", "Kraliyet yedi buçuk?! Kim söyledi sana?", "Sette e mezzo reale?! Chi ti ha aiutato?" },
-                              { "Okay, okay. Take it.", "Tamam tamam. Al götür.", "Va bene, va bene. Prendi." } };
-const Line LINES_TIE[] = { { "A tie? A tie means mine.", "Berabere mi? Berabere benimdir.", "Pari? Pari vuol dire mio." },
-                           { "Tie goes to the house. Rules.", "Beraberlik kasanın. Kural bu.", "Pari, vince il banco. Regole." } };
-const Line LINES_DWIN[] = { { "The house always wins.", "Kasa her zaman kazanır.", "Il banco vince sempre." },
-                            { "One more for the house.", "Bir sayı da kasaya.", "Un altro punto al banco." },
-                            { "Better luck next hand.", "Gelecek ele şans.", "Andrà meglio la prossima." } };
-const Line LINES_PWIN[] = { { "Beginner's luck.", "Acemi şansı.", "Fortuna del principiante." }, { "Enjoy it. It won't last.", "Tadını çıkar. Uzun sürmez.", "Goditela. Non durerà." }, { "Hm. I let you win.", "Hm. Kazanmana izin verdim.", "Hm. Ti ho fatto vincere." } };
-const Line LINES_DREALE[] = { { "Royal seven and a half. Sorry, not sorry.", "Kraliyet yedi buçuk. Üzgünüm, değilim.", "Sette e mezzo reale. Scusa, anzi no." } };
-const Line LINES_IDLE[] = { { "Hello? I have a family.", "Alo? Benim de ailem var.", "Pronto? Ho una famiglia." },
-                            { "Decide. The house is getting cold.", "Karar ver, kasa soğuyor.", "Decidi. Il banco si raffredda." },
-                            { "Are you shy? Don't be.", "Utandın mı? Utanma.", "Timido? Non esserlo." } };
-const Line LINES_POKE[] = { { "Hands off the dealer.", "Krupiyeye dokunma.", "Giù le mani dal croupier." }, { "Stop it. I'm ticklish.", "Yapma. Gıdığım var.", "Basta. Soffro il solletico." } };
-const Line LINES_SHUFFLE[] = { { "New deck. Fresh start.", "Yeni deste. Temiz sayfa.", "Mazzo nuovo. Si riparte." } };
-const Line LINES_MWIN[] = { { "You took the match. I need a holiday.", "Maçı aldın. Bana tatil lazım.", "Partita tua. Mi serve una vacanza." },
-                            { "Fine. You win. This time.", "Peki. Kazandın. Bu seferlik.", "Ok. Hai vinto. Per stavolta." } };
-const Line LINES_MLOSE[] = { { "The match is mine. As always.", "Maç benim. Her zamanki gibi.", "La partita è mia. Come sempre." },
-                             { "Better luck next match.", "Gelecek maça artık.", "Andrà meglio la prossima partita." } };
-const Line LINES_MDRAW[] = { { "A draw. Rematch?", "Berabere. Rövanş?", "Pareggio. Rivincita?" } };
-const Line LINES_MATTA[] = { { "The wild king! Shameless luck.", "Joker papaz! Utanmaz şans.", "La matta! Che fortuna sfacciata." },
-                             { "The king of coins... likes you.", "Karo papazı... seni seviyor.", "Il re di denari... ti vuole bene." } };
+const Line LINES_START[] = { { "Ten hands. Seven and a half, not a hair more.", "On el. Yedi buçuk, fazlası yok.", "Dieci mani. Sette e mezzo, non di più.", "Diez manos. Siete y medio, ni uno más." },
+                             { "Neapolitan cards. Now it's serious.", "Napoli kartları. Artık ciddiyiz.", "Carte napoletane. Si fa sul serio.", "Cartas napolitanas. Va en serio." } };
+const Line LINES_DEAL[] = { { "One each. No tricks.", "Birer tane. Hile yok.", "Una a testa. Niente trucchi.", "Una por cabeza. Sin trucos." },
+                            { "Let's see what luck brings.", "Bakalım şans ne getirecek.", "Vediamo che dice la sorte.", "A ver qué dice la suerte." },
+                            { "Shuffled by hand. Mine.", "Elle karıştırdım. Hem de benim elimle.", "Mescolate a mano. La mia.", "Barajadas a mano. La mía." } };
+const Line LINES_HIT[] = { { "Another one? Brave.", "Bir tane daha mı? Cesursun.", "Un'altra? Coraggioso.", "¿Otra? Valiente." },
+                           { "Greedy. I like it.", "Açgözlü. Hoşuma gitti.", "Ingordo. Mi piace.", "Codicioso. Me gusta." },
+                           { "Knock knock. Who's there? A card.", "Tık tık. Kim o? Kart.", "Toc toc. Chi è? Una carta.", "Toc toc. ¿Quién es? Una carta." } };
+const Line LINES_PBUST[] = { { "Busted! Delicious.", "Patladın! Nefis.", "Sballato! Delizioso.", "¡Te pasaste! Delicioso." }, { "The house thanks you.", "Kasa teşekkür eder.", "Il banco ringrazia.", "La banca lo agradece." } };
+const Line LINES_DBUST[] = { { "Oh no... I busted.", "Olamaz... patladım.", "Mannaggia... ho sballato.", "Oh no... me pasé." }, { "That was not in the plan.", "Bu planda yoktu.", "Questo non era previsto.", "Esto no estaba previsto." } };
+const Line LINES_PREALE[] = { { "Royal seven and a half?! Who tipped you?", "Kraliyet yedi buçuk?! Kim söyledi sana?", "Sette e mezzo reale?! Chi ti ha aiutato?", "¡¿Siete y medio real?! ¿Quién te ayudó?" },
+                              { "Okay, okay. Take it.", "Tamam tamam. Al götür.", "Va bene, va bene. Prendi.", "Vale, vale. Toma." } };
+const Line LINES_TIE[] = { { "A tie? A tie means mine.", "Berabere mi? Berabere benimdir.", "Pari? Pari vuol dire mio.", "¿Empate? Empate es mío." },
+                           { "Tie goes to the house. Rules.", "Beraberlik kasanın. Kural bu.", "Pari, vince il banco. Regole.", "Empate, gana la banca. Reglas." } };
+const Line LINES_DWIN[] = { { "The house always wins.", "Kasa her zaman kazanır.", "Il banco vince sempre.", "La banca siempre gana." },
+                            { "One more for the house.", "Bir sayı da kasaya.", "Un altro punto al banco.", "Otro punto para la banca." },
+                            { "Better luck next hand.", "Gelecek ele şans.", "Andrà meglio la prossima.", "Suerte en la próxima." } };
+const Line LINES_PWIN[] = { { "Beginner's luck.", "Acemi şansı.", "Fortuna del principiante.", "Suerte de principiante." }, { "Enjoy it. It won't last.", "Tadını çıkar. Uzun sürmez.", "Goditela. Non durerà.", "Disfrútalo. No durará." }, { "Hm. I let you win.", "Hm. Kazanmana izin verdim.", "Hm. Ti ho fatto vincere.", "Hm. Te dejé ganar." } };
+const Line LINES_DREALE[] = { { "Royal seven and a half. Sorry, not sorry.", "Kraliyet yedi buçuk. Üzgünüm, değilim.", "Sette e mezzo reale. Scusa, anzi no.", "Siete y medio real. Perdón, o no." } };
+const Line LINES_IDLE[] = { { "Hello? I have a family.", "Alo? Benim de ailem var.", "Pronto? Ho una famiglia.", "¿Hola? Tengo familia." },
+                            { "Decide. The house is getting cold.", "Karar ver, kasa soğuyor.", "Decidi. Il banco si raffredda.", "Decide. La banca se enfría." },
+                            { "Are you shy? Don't be.", "Utandın mı? Utanma.", "Timido? Non esserlo.", "¿Tímido? No lo seas." } };
+const Line LINES_POKE[] = { { "Hands off the dealer.", "Krupiyeye dokunma.", "Giù le mani dal croupier.", "No toques al crupier." }, { "Stop it. I'm ticklish.", "Yapma. Gıdığım var.", "Basta. Soffro il solletico.", "Para. Tengo cosquillas." } };
+const Line LINES_SHUFFLE[] = { { "New deck. Fresh start.", "Yeni deste. Temiz sayfa.", "Mazzo nuovo. Si riparte.", "Baraja nueva. A empezar." } };
+const Line LINES_MWIN[] = { { "You took the match. I need a holiday.", "Maçı aldın. Bana tatil lazım.", "Partita tua. Mi serve una vacanza.", "Partida tuya. Necesito vacaciones." },
+                            { "Fine. You win. This time.", "Peki. Kazandın. Bu seferlik.", "Ok. Hai vinto. Per stavolta.", "Vale. Ganas. Por esta vez." } };
+const Line LINES_MLOSE[] = { { "The match is mine. As always.", "Maç benim. Her zamanki gibi.", "La partita è mia. Come sempre.", "La partida es mía. Como siempre." },
+                             { "Better luck next match.", "Gelecek maça artık.", "Andrà meglio la prossima partita.", "Suerte en la próxima partida." } };
+const Line LINES_MDRAW[] = { { "A draw. Rematch?", "Berabere. Rövanş?", "Pareggio. Rivincita?", "Empate. ¿Revancha?" } };
+const Line LINES_MATTA[] = { { "The wild king! Shameless luck.", "Joker papaz! Utanmaz şans.", "La matta! Che fortuna sfacciata.", "¡El comodín! Qué suerte descarada." },
+                             { "The king of coins... likes you.", "Karo papazı... seni seviyor.", "Il re di denari... ti vuole bene.", "El rey de oros... te quiere bien." } };
 
 struct Table {
   const Line *l;
@@ -228,7 +228,7 @@ void say(Ev e)
   int i = (int)(esp_random() % (uint32_t)t.n);
   if (t.n > 1 && i == last_line[e]) i = (i + 1) % t.n;
   last_line[e] = i;
-  strlcpy(bubble, L(t.l[i].en, t.l[i].tr, t.l[i].it), sizeof(bubble));
+  strlcpy(bubble, L(t.l[i].en, t.l[i].tr, t.l[i].it, t.l[i].es), sizeof(bubble));
   bubble_until = millis() + BUBBLE_MS;
   react = t.pose;
   nudge_ms = millis();
@@ -837,13 +837,13 @@ void drawBubble(const Pal &p)
 const char *resultText()
 {
   switch (out) {
-    case Out::Reale: return L("ROYAL 7½!", "KRALİYET 7½!", "7½ REALE!");
-    case Out::Win: return L("YOU WIN", "KAZANDIN", "HAI VINTO");
-    case Out::DealerBust: return L("DEALER BUSTS", "KASA PATLADI", "BANCO SBALLA");
-    case Out::Tie: return L("TIE: HOUSE WINS", "BERABERE: KASA", "PARI: VINCE BANCO");
-    case Out::Bust: return L("BUST", "PATLADIN", "SBALLATO");
-    case Out::DealerReale: return L("DEALER ROYAL 7½", "KASADA KRALİYET", "7½ REALE BANCO");
-    case Out::Lose: return L("DEALER WINS", "KASA KAZANDI", "BANCO VINCE");
+    case Out::Reale: return L("ROYAL 7½!", "KRALİYET 7½!", "7½ REALE!", "¡7½ REAL!");
+    case Out::Win: return L("YOU WIN", "KAZANDIN", "HAI VINTO", "GANAS");
+    case Out::DealerBust: return L("DEALER BUSTS", "KASA PATLADI", "BANCO SBALLA", "BANCA SE PASA");
+    case Out::Tie: return L("TIE: HOUSE WINS", "BERABERE: KASA", "PARI: VINCE BANCO", "EMPATE: GANA BANCA");
+    case Out::Bust: return L("BUST", "PATLADIN", "SBALLATO", "TE PASAS");
+    case Out::DealerReale: return L("DEALER ROYAL 7½", "KASADA KRALİYET", "7½ REALE BANCO", "7½ REAL BANCA");
+    case Out::Lose: return L("DEALER WINS", "KASA KAZANDI", "BANCO VINCE", "GANA LA BANCA");
     default: return "";
   }
 }
@@ -888,19 +888,19 @@ void drawPips()
 void drawSide(uint32_t now)
 {
   drawScore(SIDE_X + 6, 6, SIDE_W - 12, 4);
-  const char *you = L("YOU", "SEN", "TU"), *him = L("HOUSE", "KASA", "BANCO");
+  const char *you = L("YOU", "SEN", "TU", "TÚ"), *him = L("HOUSE", "KASA", "BANCO", "BANCA");
   text(you, SIDE_X + 6, 37, 1, DIM_INK);
   text(him, SIDE_X + SIDE_W - 6 - textWidth(him, 1), 37, 1, DIM_INK);
   drawPips();
   bool unlocked = (int32_t)(now - lock_until) >= 0;
   int big = H - 4 - BTN_Y0;
   if (ph == Ph::Start || ph == Ph::Result || ph == Ph::Over) {
-    const char *label = ph == Ph::Over ? L("AGAIN", "TEKRAR", "ANCORA") : (hands_done >= HANDS ? L("RESULT", "SONUÇ", "ESITO") : L("DEAL", "DAĞIT", "DAI"));
+    const char *label = ph == Ph::Over ? L("AGAIN", "TEKRAR", "ANCORA", "OTRA") : (hands_done >= HANDS ? L("RESULT", "SONUÇ", "ESITO", "FINAL") : L("DEAL", "DAĞIT", "DAI", "DAR"));
     button(SIDE_X, BTN_Y0, SIDE_W, big, label, unlocked);
   } else {
     bool mine = ph == Ph::Player && unlocked;
-    button(SIDE_X, BTN_Y0, SIDE_W, BTN_H, L("CARD", "KART", "CARTA"), mine);
-    button(SIDE_X, BTN_Y0 + BTN_PITCH, SIDE_W, BTN_H, L("STAND", "DUR", "STO"), mine);
+    button(SIDE_X, BTN_Y0, SIDE_W, BTN_H, L("CARD", "KART", "CARTA", "CARTA"), mine);
+    button(SIDE_X, BTN_Y0 + BTN_PITCH, SIDE_W, BTN_H, L("STAND", "DUR", "STO", "PLANTO"), mine);
     if (ph == Ph::Player && knock_n == 1) {  // one knock heard: STAND unless a second comes
       uint16_t c = theme::current() == theme::VFD ? HOT : 0xFFFF;
       frame(SIDE_X - 3, BTN_Y0 + BTN_PITCH - 3, SIDE_W + 6, BTN_H + 6, c);
@@ -914,14 +914,14 @@ void drawStartScreen()
 {
   const char *t = "7½";
   text(t, 506 - textWidth(t, 7) - 6, 12, 7, HOT_INK);
-  const char *n = L("10 HANDS", "10 EL", "10 MANI");
+  const char *n = L("10 HANDS", "10 EL", "10 MANI", "10 MANOS");
   text(n, 506 - textWidth(n, 3) - 6, 132, 3, LIT_INK);  // low: the dealer's bubble covers the middle
 }
 
 // After the tenth hand: who took the match, and the score.
 void drawOverScreen(uint32_t now)
 {
-  const char *r = p_wins > d_wins ? L("YOU WIN", "KAZANDIN", "HAI VINTO") : (p_wins < d_wins ? L("HOUSE WINS", "KASA KAZANDI", "BANCO VINCE") : L("DRAW", "BERABERE", "PAREGGIO"));
+  const char *r = p_wins > d_wins ? L("YOU WIN", "KAZANDIN", "HAI VINTO", "GANAS") : (p_wins < d_wins ? L("HOUSE WINS", "KASA KAZANDI", "BANCO VINCE", "GANA LA BANCA") : L("DRAW", "BERABERE", "PAREGGIO", "EMPATE"));
   bool flash = p_wins > d_wins && (int32_t)(now - result_ms) < 2400 && ((now - result_ms) / 200) % 2;
   feltText(r, 112, 4, p_wins > d_wins ? (flash ? HOT_INK : LIT_INK) : (p_wins < d_wins ? HOT_INK : LIT_INK));
   int x0 = DLR_W + 2, w = SIDE_X - 6 - x0;
@@ -1147,6 +1147,6 @@ uint32_t setteMezzoFrameMs()
 
 }  // namespace
 
-const App APP_SETTEMEZZO = { "settemezzo", "7½", "7½", "7½", iconSetteMezzo, true, true, setteMezzoEnter, setteMezzoExit, setteMezzoDraw, setteMezzoGesture, setteMezzoTick, setteMezzoFrameMs, nullptr, nullptr, setteMezzoTouch };
+const App APP_SETTEMEZZO = { "settemezzo", "7½", "7½", "7½", "7½", iconSetteMezzo, true, true, setteMezzoEnter, setteMezzoExit, setteMezzoDraw, setteMezzoGesture, setteMezzoTick, setteMezzoFrameMs, nullptr, nullptr, setteMezzoTouch };
 
 #endif

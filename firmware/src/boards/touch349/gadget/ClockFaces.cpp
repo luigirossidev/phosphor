@@ -162,7 +162,7 @@ void ClockFaces_Draw(const ClockFace &f)
           MachineTextWidth(f.calendar_date) > 138 ? 14 : 0);
     rect(492, 80, 132, atari ? 2 : 1, dim);
     sprite(BELL, 7, 492, 94, 2, alarm);
-    String by_bell = f.ringing ? String(L("WAKE UP!", "UYAN!", "SVEGLIA!")) : f.alarm_label;
+    String by_bell = f.ringing ? String(L("WAKE UP!", "UYAN!", "SVEGLIA!", "¡DESPIERTA!")) : f.alarm_label;
     bool tight = amiga && by_bell.length() > 5;  // the window ends at 630
     label(by_bell, tight ? 508 : 512, 96, alarm, amiga, 2, tight ? 13 : 0);
     label(f.alarm_time, 492, 120, f.alarm_on ? hot : dim, amiga, 3);
@@ -192,7 +192,7 @@ void ClockFaces_Draw(const ClockFace &f)
     if (f.cursor) rect(30, 32, 16, 16, BASIC);
     MachineBlockText(f.time, (W - MachineBlockText(f.time, 0, 0, false)) / 2, 56);
     String date = f.date, alarm = f.ringing ? f.alarm : f.alarm_label + " " + f.alarm;
-    String batt = f.battery >= 0 ? "   " + String(L("BATT ", "PİL ", "BATT ")) + String(f.battery) + "%" : "";
+    String batt = f.battery >= 0 ? "   " + String(L("BATT ", "PİL ", "BATT ", "BAT. ")) + String(f.battery) + "%" : "";
     int available = W - 2 * (theme::def().border_w + 24);
     if (MachineTextWidth(date + "   " + alarm + batt) > available) batt = "";
     if (MachineTextWidth(date + "   " + alarm) > available)

@@ -58,7 +58,7 @@ void Forecast_Draw(const WeatherNow &w, const char *const days[3])
     centered((String(d.t_min) + "°").c_str(), cx + 56, 108, 3, DIM_INK);
     if (d.rain >= 0) {
       String r = String(settings::lang() == settings::Lang::TR ? "%" + String(d.rain) : String(d.rain) + "%");
-      centered((String(L("RAIN ", "YAĞIŞ ", "PIOGGIA ")) + r).c_str(), cx, 142, 2, d.rain >= 50 ? HOT_INK : DIM_INK);
+      centered((String(L("RAIN ", "YAĞIŞ ", "PIOGGIA ", "LLUVIA ")) + r).c_str(), cx, 142, 2, d.rain >= 50 ? HOT_INK : DIM_INK);
     }
   }
 }

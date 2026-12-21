@@ -26,84 +26,96 @@ using namespace vfd;
 enum Item : uint8_t { THEME, CLOCK, UNITS, LANG, BRIGHT, CITY, CYCLE, HOLIDAYS, NIGHT, SAVER, CARDS, PAGES, HELP, WIFI, PAIR, ABOUT, ITEM_COUNT };
 
 struct ItemText {
-  const char *en, *tr, *it;                // in the list
-  const char *what_en, *what_tr, *what_it;  // above the value
+  const char *en, *tr, *it, *es;           // in the list
+  const char *what_en, *what_tr, *what_it, *what_es;  // above the value
 };
 
 static const ItemText ITEMS[ITEM_COUNT] = {
-  { "THEME", "TEMA", "TEMA", "LOOK OF EVERY PAGE", "TÜM SAYFALARIN GÖRÜNÜMÜ", "ASPETTO DI OGNI PAGINA" },
-  { "CLOCK", "SAAT", "OROLOGIO", "CLOCK STYLE", "SAAT BİÇİMİ", "FORMATO ORA" },
-  { "UNITS", "BİRİM", "UNITÀ", "TEMPERATURE", "SICAKLIK", "TEMPERATURA" },
-  { "LANGUAGE", "DİL", "LINGUA", "TEXT ON SCREEN", "EKRANDAKİ YAZILAR", "LINGUA DEI TESTI" },
-  { "BRIGHTNESS", "PARLAKLIK", "LUMINOSITÀ", "SCREEN LIGHT", "EKRAN IŞIĞI", "LUCE SCHERMO" },
-  { "CITY", "ŞEHİR", "CITTÀ", "WEATHER AND TIME ZONE", "HAVA DURUMU VE SAAT DİLİMİ", "METEO E FUSO ORARIO" },
-  { "AUTO PAGE", "OTO SAYFA", "PAGINA AUTO", "AMBIENT PAGES TURN BY THEMSELVES", "SAHNELER KENDİLİĞİNDEN DÖNER", "LE SCENE CAMBIANO DA SOLE" },
-  { "HOLIDAYS", "YILBAŞI", "FESTE", "WINTER LIGHTS ON THE SNOW PAGE", "KAR SAYFASINDA YILBAŞI IŞIKLARI", "LUCI DI FESTA NELLA PAGINA NEVE" },
-  { "NIGHT DIM", "GECE KISMA", "NOTTURNO", "SCREEN DIMS AT NIGHT", "EKRAN GECE KISILIR", "SCHERMO PIÙ SCURO DI NOTTE" },
-  { "BATTERY", "PİL", "BATTERIA", "SAVER: LESS LIGHT, SLOWER SCENES", "TASARRUF: AZ IŞIK, YAVAŞ SAHNE", "RISPARMIO: MENO LUCE, SCENE LENTE" },
-  { "CARD GAME", "KART OYUNU", "CARTE", "CARD GAME ON THE PLAY PAGE", "OYUN SAYFASINDAKİ KART OYUNU", "GIOCO DI CARTE IN GIOCHI" },
-  { "PAGES", "SAYFALAR", "PAGINE", "TAP THE NAME: SHOW OR HIDE", "İSME DOKUN: GÖSTER YA DA GİZLE", "TOCCA IL NOME: MOSTRA/NASCONDI" },
-  { "HELP", "YARDIM", "AIUTO", nullptr, nullptr, nullptr },
-  { "WI-FI", "WI-FI", "WI-FI", nullptr, nullptr, nullptr },
-  { "PAIR APP", "EŞLEŞTİR", "ABBINA APP", nullptr, nullptr, nullptr },
-  { "ABOUT", "HAKKINDA", "INFO", nullptr, nullptr, nullptr },
+  { "THEME", "TEMA", "TEMA", "TEMA", "LOOK OF EVERY PAGE", "TÜM SAYFALARIN GÖRÜNÜMÜ", "ASPETTO DI OGNI PAGINA", "ASPECTO DE CADA PÁGINA" },
+  { "CLOCK", "SAAT", "OROLOGIO", "RELOJ", "CLOCK STYLE", "SAAT BİÇİMİ", "FORMATO ORA", "FORMATO DE HORA" },
+  { "UNITS", "BİRİM", "UNITÀ", "UNIDADES", "TEMPERATURE", "SICAKLIK", "TEMPERATURA", "TEMPERATURA" },
+  { "LANGUAGE", "DİL", "LINGUA", "IDIOMA", "TEXT ON SCREEN", "EKRANDAKİ YAZILAR", "LINGUA DEI TESTI", "TEXTOS EN PANTALLA" },
+  { "BRIGHTNESS", "PARLAKLIK", "LUMINOSITÀ", "BRILLO", "SCREEN LIGHT", "EKRAN IŞIĞI", "LUCE SCHERMO", "LUZ DE PANTALLA" },
+  { "CITY", "ŞEHİR", "CITTÀ", "CIUDAD", "WEATHER AND TIME ZONE", "HAVA DURUMU VE SAAT DİLİMİ", "METEO E FUSO ORARIO", "TIEMPO Y ZONA HORARIA" },
+  { "AUTO PAGE", "OTO SAYFA", "PAGINA AUTO", "PÁGINA AUTO", "AMBIENT PAGES TURN BY THEMSELVES", "SAHNELER KENDİLİĞİNDEN DÖNER", "LE SCENE CAMBIANO DA SOLE", "LAS ESCENAS CAMBIAN SOLAS" },
+  { "HOLIDAYS", "YILBAŞI", "FESTE", "FIESTAS", "WINTER LIGHTS ON THE SNOW PAGE", "KAR SAYFASINDA YILBAŞI IŞIKLARI", "LUCI DI FESTA NELLA PAGINA NEVE", "LUCES DE FIESTA EN LA NIEVE" },
+  { "NIGHT DIM", "GECE KISMA", "NOTTURNO", "NOCHE", "SCREEN DIMS AT NIGHT", "EKRAN GECE KISILIR", "SCHERMO PIÙ SCURO DI NOTTE", "PANTALLA MÁS OSCURA DE NOCHE" },
+  { "BATTERY", "PİL", "BATTERIA", "BATERÍA", "SAVER: LESS LIGHT, SLOWER SCENES", "TASARRUF: AZ IŞIK, YAVAŞ SAHNE", "RISPARMIO: MENO LUCE, SCENE LENTE", "AHORRO: MENOS LUZ, ESCENAS LENTAS" },
+  { "CARD GAME", "KART OYUNU", "CARTE", "CARTAS", "CARD GAME ON THE PLAY PAGE", "OYUN SAYFASINDAKİ KART OYUNU", "GIOCO DI CARTE IN GIOCHI", "JUEGO DE CARTAS EN JUEGOS" },
+  { "PAGES", "SAYFALAR", "PAGINE", "PÁGINAS", "TAP THE NAME: SHOW OR HIDE", "İSME DOKUN: GÖSTER YA DA GİZLE", "TOCCA IL NOME: MOSTRA/NASCONDI", "TOCA EL NOMBRE: MOSTRAR/OCULTAR" },
+  { "HELP", "YARDIM", "AIUTO", "AYUDA", nullptr, nullptr, nullptr, nullptr },
+  { "WI-FI", "WI-FI", "WI-FI", "WI-FI", nullptr, nullptr, nullptr, nullptr },
+  { "PAIR APP", "EŞLEŞTİR", "ABBINA APP", "VINCULAR APP", nullptr, nullptr, nullptr, nullptr },
+  { "ABOUT", "HAKKINDA", "INFO", "INFO", nullptr, nullptr, nullptr, nullptr },
 };
 
 // The tutorial, one screen per page of it. Lines fit the panel (33 glyphs at size 2).
 struct HelpPage {
-  const char *title_en, *title_tr, *title_it;
-  const char *en[4], *tr[4], *it[4];
+  const char *title_en, *title_tr, *title_it, *title_es;
+  const char *en[4], *tr[4], *it[4], *es[4];
 };
 
 static const HelpPage HELP_PAGES[] = {
-  { "GESTURES", "HAREKETLER", "GESTI",
+  { "GESTURES", "HAREKETLER", "GESTI", "GESTOS",
     { "SWIPE LEFT/RIGHT: NEXT PAGE", "SWIPE UP/DOWN: VOLUME", "TAP OR HOLD THINGS ON SCREEN", "IN AN APP: SWIPE SIDEWAYS = BACK" },
     { "SAĞA/SOLA KAYDIR: SAYFA", "YUKARI/AŞAĞI KAYDIR: SES", "EKRANDAKİLERE DOKUN, BASILI TUT", "UYGULAMADA: YANA KAYDIR = GERİ" },
-    { "SCORRI SX/DX: ALTRA PAGINA", "SCORRI SU/GIÙ: VOLUME", "TOCCA O TIENI GLI ELEMENTI", "IN APP: SCORRI DI LATO = ESCI" } },
-  { "CLOCK", "SAAT", "OROLOGIO",
+    { "SCORRI SX/DX: ALTRA PAGINA", "SCORRI SU/GIÙ: VOLUME", "TOCCA O TIENI GLI ELEMENTI", "IN APP: SCORRI DI LATO = ESCI" },
+    { "DESLIZA IZQ/DER: OTRA PÁGINA", "DESLIZA ARRIBA/ABAJO: VOLUMEN", "TOCA O MANTÉN LOS ELEMENTOS", "EN APP: DESLIZA DE LADO = SALIR" } },
+  { "CLOCK", "SAAT", "OROLOGIO", "RELOJ",
     { "BELL: DAILY, WEEKDAYS, ONCE, OFF", "TAP ALARM HOURS +1, MINUTES +5", "HOLD: ALARM ON/OFF", "RINGING: TAP +10 MIN, HOLD OFF" },
     { "ZİL: HER GÜN/HAFTA İÇİ/TEK/KAPALI", "ALARM SAATİNE DOKUN +1, DAKİKA +5", "BASILI TUT: ALARM AÇ/KAPA", "ÇALARKEN: DOKUN +10 DK, TUT KAPAT" },
-    { "CAMPANA: SEMPRE/FERIALI/1 VOLTA", "TOCCA ORE SVEGLIA +1, MINUTI +5", "TIENI PREMUTO: SVEGLIA ON/OFF", "SUONA: TOCCA +10 MIN, TIENI OFF" } },
-  { "RADIO", "RADYO", "RADIO",
+    { "CAMPANA: SEMPRE/FERIALI/1 VOLTA", "TOCCA ORE SVEGLIA +1, MINUTI +5", "TIENI PREMUTO: SVEGLIA ON/OFF", "SUONA: TOCCA +10 MIN, TIENI OFF" },
+    { "CAMPANA: CADA DÍA/LAB./1 VEZ/NO", "TOCA HORAS ALARMA +1, MINUTOS +5", "MANTÉN PULSADO: ALARMA SÍ/NO", "SUENA: TOCA +10 MIN, MANTÉN NO" } },
+  { "RADIO", "RADYO", "RADIO", "RADIO",
     { "TAP: PLAY / STOP", "GENRE KEY: PLAY, AGAIN: NEXT", "HOLD THE EQUALIZER: NEW LOOK", "HOLD THE DANCERS: CHANGE" },
     { "DOKUN: ÇAL / DURDUR", "TÜR: ÇAL, TEKRAR: SONRAKİ", "EKOLAYZIRA BASILI TUT: DEĞİŞ", "DANSÇILARA BASILI TUT: DEĞİŞ" },
-    { "TOCCA: SUONA / FERMA", "GENERE: SUONA, ANCORA: PROSSIMA", "TIENI L'EQUALIZZATORE: CAMBIA", "TIENI I BALLERINI: CAMBIA" } },
-  { "TIMERS", "SAYAÇLAR", "TIMER",
+    { "TOCCA: SUONA / FERMA", "GENERE: SUONA, ANCORA: PROSSIMA", "TIENI L'EQUALIZZATORE: CAMBIA", "TIENI I BALLERINI: CAMBIA" },
+    { "TOCA: SUENA / PARA", "GÉNERO: SUENA, OTRA: SIGUIENTE", "MANTÉN EL ECUALIZADOR: CAMBIA", "MANTÉN LOS BAILARINES: CAMBIA" } },
+  { "TIMERS", "SAYAÇLAR", "TIMER", "TIMERS",
     { "TAP: START / PAUSE", "HOLD: RESET", "TIMER KEYS: ADD MINUTES", "HOURGLASS: TILT TO POUR" },
     { "DOKUN: BAŞLAT / DURAKLAT", "BASILI TUT: SIFIRLA", "SAYAÇ TUŞLARI: DAKİKA EKLE", "KUM SAATİ: EĞ, KUM AKSIN" },
-    { "TOCCA: AVVIA / PAUSA", "TIENI PREMUTO: AZZERA", "TASTI TIMER: AGGIUNGI MINUTI", "CLESSIDRA: INCLINALA" } },
-  { "MOVE", "HAREKET", "MOVIMENTO",
+    { "TOCCA: AVVIA / PAUSA", "TIENI PREMUTO: AZZERA", "TASTI TIMER: AGGIUNGI MINUTI", "CLESSIDRA: INCLINALA" },
+    { "TOCA: INICIO / PAUSA", "MANTÉN PULSADO: A CERO", "BOTONES TIMER: AÑADE MINUTOS", "RELOJ DE ARENA: INCLÍNALO" } },
+  { "MOVE", "HAREKET", "MOVIMENTO", "MOVIMIENTO",
     { "25 MIN SITTING, 5 MIN MOVING", "TAP: START / PAUSE", "HOLD: RESET", "RUNS ON UNDER THE OTHER PAGES" },
     { "25 DK OTUR, 5 DK HAREKET ET", "DOKUN: BAŞLAT / DURAKLAT", "BASILI TUT: SIFIRLA", "BAŞKA SAYFADAYKEN DE ÇALIŞIR" },
-    { "25 MIN SEDUTI, 5 MIN IN MOTO", "TOCCA: AVVIA / PAUSA", "TIENI PREMUTO: AZZERA", "VA AVANTI ANCHE SU ALTRE PAGINE" } },
-  { "SCENES", "SAHNELER", "SCENE",
+    { "25 MIN SEDUTI, 5 MIN IN MOTO", "TOCCA: AVVIA / PAUSA", "TIENI PREMUTO: AZZERA", "VA AVANTI ANCHE SU ALTRE PAGINE" },
+    { "25 MIN SENTADO, 5 MIN EN PIE", "TOCA: INICIO / PAUSA", "MANTÉN PULSADO: A CERO", "SIGUE TAMBIÉN EN OTRAS PÁGINAS" } },
+  { "SCENES", "SAHNELER", "SCENE", "ESCENAS",
     { "FISH TANK: TAP TO FEED", "FIREPLACE: TAP, CAT WAKES", "LIGHTHOUSE: TAP, BIG WAVE", "LAVA LAMP: TAP, NEW COLORS" },
     { "AKVARYUM: DOKUN, YEM AT", "ŞÖMİNE: DOKUN, KEDİ UYANSIN", "FENER: DOKUN, BÜYÜK DALGA", "LAV LAMBASI: DOKUN, YENİ RENK" },
-    { "ACQUARIO: TOCCA PER NUTRIRE", "CAMINO: TOCCA, SVEGLI IL GATTO", "FARO: TOCCA, ONDA GRANDE", "LAMPADA LAVA: TOCCA, NUOVI COLORI" } },
-  { "MORE SCENES", "DAHA FAZLA", "ALTRE SCENE",
+    { "ACQUARIO: TOCCA PER NUTRIRE", "CAMINO: TOCCA, SVEGLI IL GATTO", "FARO: TOCCA, ONDA GRANDE", "LAMPADA LAVA: TOCCA, NUOVI COLORI" },
+    { "ACUARIO: TOCA PARA ALIMENTAR", "CHIMENEA: TOCA, DESPIERTA EL GATO", "FARO: TOCA, OLA GRANDE", "LÁMPARA LAVA: TOCA, OTRO COLOR" } },
+  { "MORE SCENES", "DAHA FAZLA", "ALTRE SCENE", "MÁS ESCENAS",
     { "SNOW: TAP OR SHAKE TO STIR", "SNOW: HOLD FOR THE GLOBE", "SHIP: TAP THE WATER", "TILT: WATER AND SAND MOVE" },
     { "KAR: DOKUN YA DA SALLA", "KAR: BASILI TUT, KAR KÜRESİ", "GEMİ: SUYA DOKUN", "EĞ: SU VE KUM AKAR" },
-    { "NEVE: TOCCA O SCUOTI", "NEVE: TIENI PER LA SFERA", "NAVE: TOCCA L'ACQUA", "INCLINA: MUOVI ACQUA E SABBIA" } },
-  { "TOOLS", "ARAÇLAR", "STRUMENTI",
+    { "NEVE: TOCCA O SCUOTI", "NEVE: TIENI PER LA SFERA", "NAVE: TOCCA L'ACQUA", "INCLINA: MUOVI ACQUA E SABBIA" },
+    { "NIEVE: TOCA O AGITA", "NIEVE: MANTÉN PARA LA BOLA", "BARCO: TOCA EL AGUA", "INCLINA: MUEVE AGUA Y ARENA" } },
+  { "TOOLS", "ARAÇLAR", "STRUMENTI", "UTILIDADES",
     { "TAP A TILE: OPEN THE APP", "SWIPE LEFT/RIGHT: BACK TO TILES", "LEVEL: TAP SETS ZERO, HOLD CLEARS", "COIN: TAP OR SHAKE TO FLIP" },
     { "KUTUYA DOKUN: UYGULAMA AÇILIR", "SAĞA/SOLA KAYDIR: KUTULARA DÖN", "TERAZİ: DOKUN SIFIR, BASILI SİL", "YAZI-TURA: DOKUN YA DA SALLA" },
-    { "TOCCA UN RIQUADRO: APRI L'APP", "SCORRI SX/DX: TORNA AI RIQUADRI", "LIVELLA: TOCCA ZERO, TIENI AZZERA", "MONETA: TOCCA O SCUOTI" } },
-  { "MORE TOOLS", "DAHA FAZLA ARAÇ", "ALTRI STRUMENTI",
+    { "TOCCA UN RIQUADRO: APRI L'APP", "SCORRI SX/DX: TORNA AI RIQUADRI", "LIVELLA: TOCCA ZERO, TIENI AZZERA", "MONETA: TOCCA O SCUOTI" },
+    { "TOCA UN RECUADRO: ABRE LA APP", "DESLIZA IZQ/DER: VOLVER", "NIVEL: TOCA CERO, MANTÉN BORRA", "MONEDA: TOCA O AGITA" } },
+  { "MORE TOOLS", "DAHA FAZLA ARAÇ", "ALTRI STRUMENTI", "MÁS UTILIDADES",
     { "BREATHE: TAP START, HOLD BEEP", "SCORE: TAP +1, HOLD -1", "LAMP: TAP COLOR, UP/DOWN LIGHT", "SETTINGS > PAGES: HIDE PAGES" },
     { "NEFES: DOKUN BAŞLAT, BASILI BİP", "SKOR: DOKUN +1, BASILI TUT -1", "LAMBA: DOKUN RENK, KAYDIR IŞIK", "AYARLAR > SAYFALAR: GİZLE" },
-    { "RESPIRO: TOCCA AVVIA, TIENI BIP", "PUNTI: TOCCA +1, TIENI -1", "LAMPADA: TOCCA=TINTA, SU/GIÙ=LUCE", "IMPOSTAZIONI > PAGINE: NASCONDI" } },
-  { "PLAY", "OYUN", "GIOCHI",
+    { "RESPIRO: TOCCA AVVIA, TIENI BIP", "PUNTI: TOCCA +1, TIENI -1", "LAMPADA: TOCCA=TINTA, SU/GIÙ=LUCE", "IMPOSTAZIONI > PAGINE: NASCONDI" },
+    { "RESPIRA: TOCA INICIA, MANTÉN BIP", "PUNTOS: TOCA +1, MANTÉN -1", "LÁMPARA: TOCA=COLOR, DESLIZA=LUZ", "AJUSTES > PÁGINAS: OCULTAR" } },
+  { "PLAY", "OYUN", "GIOCHI", "JUEGOS",
     { "KEEPER: TAP A LANE, SAVE SHIPS", "TAP LIGHTS THAT LANE AT ONCE", "HOLD: PAUSE. NO SWIPES IN PLAY", "PAUSE/TITLE: SWIPE SIDEWAYS=BACK" },
     { "FENER: ŞERİDE DOKUN, GEMİ KURTAR", "DOKUN: O ŞERİT HEMEN YANAR", "BASILI TUT: DURAKLAT", "DURAK/BAŞLIK: YANA KAYDIR=GERİ" },
-    { "GUARDIANO: TOCCA UNA CORSIA", "IL TOCCO ACCENDE SUBITO LA CORSIA", "TIENI: PAUSA. NIENTE SCORRIMENTI", "PAUSA/TITOLO: DI LATO = INDIETRO" } },
-  { "MORE PLAY", "DAHA FAZLA OYUN", "ALTRI GIOCHI",
+    { "GUARDIANO: TOCCA UNA CORSIA", "IL TOCCO ACCENDE SUBITO LA CORSIA", "TIENI: PAUSA. NIENTE SCORRIMENTI", "PAUSA/TITOLO: DI LATO = INDIETRO" },
+    { "GUARDIÁN: TOCA UN CARRIL", "EL TOQUE ILUMINA EL CARRIL", "MANTÉN: PAUSA. SIN DESLIZAR", "PAUSA/TÍTULO: DE LADO = VOLVER" } },
+  { "MORE PLAY", "DAHA FAZLA OYUN", "ALTRI GIOCHI", "MÁS JUEGOS",
     { "21: 10 HANDS, MOST WINS TAKES IT", "KNOCK ONCE: STAND, TWICE: HIT", "RUNNER: TOP JUMPS, BOTTOM DUCKS", "SWIPE SIDEWAYS: BACK TO TILES" },
     { "21: 10 EL, EN ÇOK KAZANAN ALIR", "1 VURUŞ: DUR, 2 VURUŞ: KART", "KOŞU: ÜST ZIPLAR, ALT EĞİLİR", "YANA KAYDIR: KUTULARA DÖN" },
-    { "21: 10 MANI, VINCE IL MIGLIORE", "BUSSA 1 VOLTA: STAI, 2: CARTA", "CORSA: SU SALTA, GIÙ SI ABBASSA", "SCORRI DI LATO: TORNA AI RIQUADRI" } },
-  { "BUTTONS", "TUŞLAR", "TASTI",
+    { "21: 10 MANI, VINCE IL MIGLIORE", "BUSSA 1 VOLTA: STAI, 2: CARTA", "CORSA: SU SALTA, GIÙ SI ABBASSA", "SCORRI DI LATO: TORNA AI RIQUADRI" },
+    { "21: 10 MANOS, GANA EL MEJOR", "GOLPEA 1 VEZ: PLANTO, 2: CARTA", "CARRERA: ARRIBA SALTA, ABAJO BAJA", "DESLIZA DE LADO: VOLVER" } },
+  { "BUTTONS", "TUŞLAR", "TASTI", "BOTONES",
     { "BOOT: BRIGHTNESS", "HOLD BOOT 5 S: NEW WI-FI", "PWR: SCREEN ON/OFF", "WI-FI VIEW: HOLD = NEW WI-FI" },
     { "BOOT: PARLAKLIK", "BOOT 5 SN BASILI: YENİ WI-FI", "PWR: EKRAN AÇ/KAPA", "WI-FI: BASILI TUT = YENİ AĞ" },
-    { "BOOT: LUMINOSITÀ", "TIENI BOOT 5 S: NUOVO WI-FI", "PWR: SCHERMO ON/OFF", "VISTA WI-FI: TIENI = NUOVO WI-FI" } },
+    { "BOOT: LUMINOSITÀ", "TIENI BOOT 5 S: NUOVO WI-FI", "PWR: SCHERMO ON/OFF", "VISTA WI-FI: TIENI = NUOVO WI-FI" },
+    { "BOOT: BRILLO", "MANTÉN BOOT 5 S: NUEVO WI-FI", "PWR: PANTALLA SÍ/NO", "VISTA WI-FI: MANTÉN = NUEVO WI-FI" } },
 };
 static constexpr int HELP_COUNT = sizeof(HELP_PAGES) / sizeof(HELP_PAGES[0]);
 
@@ -381,7 +393,7 @@ static void drawList()
   int top = listTop();
   for (int r = 0; r < ROWS; r++) {
     int i = top + r, y = ROW_Y + r * ROW_H;
-    const char *name = L(ITEMS[i].en, ITEMS[i].tr, ITEMS[i].it);
+    const char *name = L(ITEMS[i].en, ITEMS[i].tr, ITEMS[i].it, ITEMS[i].es);
     if (i == sel) {
       sprite(ARROW, 7, LIST_X, y, 2, HOT, true);
       text(name, LIST_X + 18, y, 2, LIT_INK);
@@ -418,7 +430,7 @@ static void drawLines(const char *title, const char *const *lines, int n, bool f
 static void drawValue()
 {
   const ItemText &it = ITEMS[sel];
-  text(L(it.what_en, it.what_tr, it.what_it), PX0, 14, 2, DIM_INK);
+  text(L(it.what_en, it.what_tr, it.what_it, it.what_es), PX0, 14, 2, DIM_INK);
   sprite(ARROW, 7, PX0, VALUE_Y + 3, 3, HOT);
   sprite(ARROW, 7, PX1 - 12, VALUE_Y + 3, 3, HOT, true);
 
@@ -426,12 +438,12 @@ static void drawValue()
   bool note_hot = false;
   switch (sel) {
     case THEME: value = theme::def().name; break;
-    case CLOCK: value = settings::h24() ? L("24 HOUR", "24 SAAT", "24 ORE") : L("12 HOUR", "12 SAAT", "12 ORE"); break;
+    case CLOCK: value = settings::h24() ? L("24 HOUR", "24 SAAT", "24 ORE", "24 HORAS") : L("12 HOUR", "12 SAAT", "12 ORE", "12 HORAS"); break;
     case UNITS:
       value = settings::fahrenheit() ? "°F" : "°C";
-      note = settings::fahrenheit() ? "FAHRENHEIT" : L("CELSIUS", "SANTİGRAT", "CELSIUS");
+      note = settings::fahrenheit() ? "FAHRENHEIT" : L("CELSIUS", "SANTİGRAT", "CELSIUS", "CELSIUS");
       break;
-    case LANG: value = L("ENGLISH", "TÜRKÇE", "ITALIANO"); break;
+    case LANG: value = L("ENGLISH", "TÜRKÇE", "ITALIANO", "ESPAÑOL"); break;
     case BRIGHT: {
       int b = board().brightness();
       value = b < 0 ? String("-") : String(b) + "%";
@@ -439,14 +451,14 @@ static void drawValue()
     }
     case CITY:
       value = city_idx >= 0 ? CITIES[city_idx].name : settings::city().c_str();
-      if (look == Look::Running) note = L("LOOKING UP...", "ARANIYOR...", "RICERCA...");
-      else if (look == Look::Found && millis() - look_done_ms < NOTE_MS) note = L("FOUND BY YOUR IP", "IP İLE BULUNDU", "TROVATA DAL TUO IP");
-      else if (look == Look::Failed && millis() - look_done_ms < NOTE_MS) note = L("NOT FOUND, TRY THE LIST", "BULUNAMADI, LİSTEDEN SEÇ", "NON TROVATA, SCEGLI");
-      else note = L("TAP THE NAME: FIND ME BY IP", "İSME DOKUN: IP İLE BUL", "TOCCA IL NOME: CERCA PER IP");
+      if (look == Look::Running) note = L("LOOKING UP...", "ARANIYOR...", "RICERCA...", "BUSCANDO...");
+      else if (look == Look::Found && millis() - look_done_ms < NOTE_MS) note = L("FOUND BY YOUR IP", "IP İLE BULUNDU", "TROVATA DAL TUO IP", "HALLADA POR TU IP");
+      else if (look == Look::Failed && millis() - look_done_ms < NOTE_MS) note = L("NOT FOUND, TRY THE LIST", "BULUNAMADI, LİSTEDEN SEÇ", "NON TROVATA, SCEGLI", "NO HALLADA, USA LA LISTA");
+      else note = L("TAP THE NAME: FIND ME BY IP", "İSME DOKUN: IP İLE BUL", "TOCCA IL NOME: CERCA PER IP", "TOCA EL NOMBRE: BUSCAR POR IP");
       break;
     case CYCLE: {
       int m = SettingsUi_CycleMin();
-      value = m ? String(m) + L(" MIN", " DK", " MIN") : String(L("OFF", "KAPALI", "OFF"));
+      value = m ? String(m) + L(" MIN", " DK", " MIN", " MIN") : String(L("OFF", "KAPALI", "OFF", "NO"));
       break;
     }
     case PAGES: {
@@ -454,25 +466,25 @@ static void drawValue()
       value = Gadget_PageName(page_sel);
       bool shown = Gadget_PageShown(page_sel);
       note_hot = !shown;
-      note = !Gadget_PageCanHide(page_sel) ? L("ALWAYS SHOWN", "HEP GÖRÜNÜR", "SEMPRE VISIBILE") : shown ? L("SHOWN", "GÖRÜNÜR", "VISIBILE") : L("HIDDEN", "GİZLİ", "NASCOSTA");
+      note = !Gadget_PageCanHide(page_sel) ? L("ALWAYS SHOWN", "HEP GÖRÜNÜR", "SEMPRE VISIBILE", "SIEMPRE VISIBLE") : shown ? L("SHOWN", "GÖRÜNÜR", "VISIBILE", "VISIBLE") : L("HIDDEN", "GİZLİ", "NASCOSTA", "OCULTA");
       break;
     }
     case HOLIDAYS: {
       static const char *const EN[] = { "BY DATE", "ALWAYS", "OFF" }, *const TR[] = { "TARİHE GÖRE", "HEP AÇIK", "KAPALI" },
-                              *const IT[] = { "PER DATA", "SEMPRE", "OFF" };
-      value = L(EN[xmasMode()], TR[xmasMode()], IT[xmasMode()]);
-      if (xmasMode() == 0) note = L("DEC 1 - JAN 6", "1 ARALIK - 6 OCAK", "1 DIC - 6 GEN");
+                              *const IT[] = { "PER DATA", "SEMPRE", "OFF" }, *const ES[] = { "POR FECHA", "SIEMPRE", "NO" };
+      value = L(EN[xmasMode()], TR[xmasMode()], IT[xmasMode()], ES[xmasMode()]);
+      if (xmasMode() == 0) note = L("DEC 1 - JAN 6", "1 ARALIK - 6 OCAK", "1 DIC - 6 GEN", "1 DIC - 6 ENE");
       break;
     }
     case NIGHT: {
       int a, b;
       if (!settings::nightWindow(settings::nightMode(), a, b)) {
-        value = L("OFF", "KAPALI", "OFF");
+        value = L("OFF", "KAPALI", "OFF", "NO");
       } else {
         char w[16];
         snprintf(w, sizeof(w), "%02d:%02d-%02d:%02d", a / 60, a % 60, b / 60, b % 60);
         value = w;
-        note = String(L("SCREEN TO ", "EKRAN %", "SCHERMO AL ")) + settings::NIGHT_DIM_PCT + L("%", "", "%");
+        note = String(L("SCREEN TO ", "EKRAN %", "SCHERMO AL ", "PANTALLA AL ")) + settings::NIGHT_DIM_PCT + L("%", "", "%", "%");
       }
       break;
     }
@@ -480,13 +492,14 @@ static void drawValue()
       static const char *const EN[] = { "BELOW 20%", "ON", "OFF" };
       static const char *const TR[] = { "%20 ALTINDA", "AÇIK", "KAPALI" };
       static const char *const IT[] = { "SOTTO IL 20%", "SEMPRE", "OFF" };
-      value = L(EN[(int)settings::saver()], TR[(int)settings::saver()], IT[(int)settings::saver()]);
-      if (settings::saver() == settings::Saver::Low) note = L("UNTIL IT IS CHARGED", "ŞARJ OLANA KADAR", "FINCHÉ NON È CARICA");
+      static const char *const ES[] = { "BAJO EL 20%", "SIEMPRE", "NO" };
+      value = L(EN[(int)settings::saver()], TR[(int)settings::saver()], IT[(int)settings::saver()], ES[(int)settings::saver()]);
+      if (settings::saver() == settings::Saver::Low) note = L("UNTIL IT IS CHARGED", "ŞARJ OLANA KADAR", "FINCHÉ NON È CARICA", "HASTA QUE SE CARGUE");
       break;
     }
     case CARDS:
       value = settings::setteMezzo() ? "7½" : "21";
-      note = settings::setteMezzo() ? L("SETTE E MEZZO, NEAPOLITAN", "YEDİ BUÇUK, NAPOLİ KARTI", "SETTE E MEZZO, NAPOLETANE") : "BLACKJACK";
+      note = settings::setteMezzo() ? L("SETTE E MEZZO, NEAPOLITAN", "YEDİ BUÇUK, NAPOLİ KARTI", "SETTE E MEZZO, NAPOLETANE", "SIETE Y MEDIO, NAPOLITANAS") : "BLACKJACK";
       break;
     default: break;
   }
@@ -539,28 +552,28 @@ static void drawLogo(int x0, int y0)
 static String uptime()
 {
   uint32_t min = esp_timer_get_time() / 60000000;
-  if (min < 60) return String(min) + L(" MIN", " DK", " MIN");
-  if (min < 48 * 60) return String(min / 60) + L(" H", " SA", " H");
-  return String(min / (24 * 60)) + L(" DAYS", " GÜN", " GIORNI");
+  if (min < 60) return String(min) + L(" MIN", " DK", " MIN", " MIN");
+  if (min < 48 * 60) return String(min / 60) + L(" H", " SA", " H", " H");
+  return String(min / (24 * 60)) + L(" DAYS", " GÜN", " GIORNI", " DÍAS");
 }
 
 // The last line of ABOUT: the update when there is something to say about it, else the credit to Phosphor.
 static String updateLine(bool &hot)
 {
   hot = true;
-  if (Ota_State() == OtaState::Checking) return L("LOOKING FOR UPDATES...", "GÜNCELLEME ARANIYOR...", "CERCO AGGIORNAMENTI...");
+  if (Ota_State() == OtaState::Checking) return L("LOOKING FOR UPDATES...", "GÜNCELLEME ARANIYOR...", "CERCO AGGIORNAMENTI...", "BUSCANDO ACTUALIZACIONES...");
   bool fresh = Ota_CheckedMs() && about_asked && millis() - Ota_CheckedMs() < NOTE_MS;
   if (Ota_State() == OtaState::Failed || (fresh && *Ota_Error())) {
     String why = Ota_Error();
-    if (why == "net") return L("THE PORTAL DOES NOT ANSWER", "SUNUCU YANIT VERMİYOR", "IL PORTALE NON RISPONDE");
-    if (why == "battery") return L("BATTERY LOW: CHARGE IT FIRST", "PİL AZ: ÖNCE ŞARJ ET", "BATTERIA BASSA: RICARICA PRIMA");
-    if (why == "alarm") return L("THE ALARM IS ABOUT TO RING", "ALARM ÇALMAK ÜZERE", "LA SVEGLIA STA PER SUONARE");
-    return String(L("UPDATE FAILED: ", "GÜNCELLENEMEDİ: ", "NON RIUSCITO: ")) + why;
+    if (why == "net") return L("THE PORTAL DOES NOT ANSWER", "SUNUCU YANIT VERMİYOR", "IL PORTALE NON RISPONDE", "EL PORTAL NO RESPONDE");
+    if (why == "battery") return L("BATTERY LOW: CHARGE IT FIRST", "PİL AZ: ÖNCE ŞARJ ET", "BATTERIA BASSA: RICARICA PRIMA", "BATERÍA BAJA: CÁRGALA ANTES");
+    if (why == "alarm") return L("THE ALARM IS ABOUT TO RING", "ALARM ÇALMAK ÜZERE", "LA SVEGLIA STA PER SUONARE", "LA ALARMA ESTÁ POR SONAR");
+    return String(L("UPDATE FAILED: ", "GÜNCELLENEMEDİ: ", "NON RIUSCITO: ", "ERROR AL ACTUALIZAR: ")) + why;
   }
-  if (Ota_Available()) return String(L("RELEASE ", "SÜRÜM ", "VERSIONE ")) + Ota_Latest() + L(": HOLD TO INSTALL", ": BASILI TUT, YÜKLE", ": TIENI E INSTALLA");
-  if (fresh) return L("THIS IS THE LATEST VERSION", "EN SON SÜRÜM", "È LA VERSIONE PIÙ RECENTE");
+  if (Ota_Available()) return String(L("RELEASE ", "SÜRÜM ", "VERSIONE ", "VERSIÓN ")) + Ota_Latest() + L(": HOLD TO INSTALL", ": BASILI TUT, YÜKLE", ": TIENI E INSTALLA", ": MANTÉN E INSTALA");
+  if (fresh) return L("THIS IS THE LATEST VERSION", "EN SON SÜRÜM", "È LA VERSIONE PIÙ RECENTE", "ES LA VERSIÓN MÁS RECIENTE");
   hot = false;
-  return L("BASED ON PHOSPHOR BY MELIH KORAY", "TEMEL: PHOSPHOR, MELİH KORAY", "BASATO SU PHOSPHOR DI MELIH KORAY");
+  return L("BASED ON PHOSPHOR BY MELIH KORAY", "TEMEL: PHOSPHOR, MELİH KORAY", "BASATO SU PHOSPHOR DI MELIH KORAY", "BASADO EN PHOSPHOR DE MELIH KORAY");
 }
 
 void SettingsUi_DrawUpdate()
@@ -568,11 +581,11 @@ void SettingsUi_DrawUpdate()
   clear();
   int pct = Ota_Percent();
   const char *why = Ota_Error();
-  String line = *why ? String(L("FAILED, RESTARTING: ", "OLMADI, YENİDEN BAŞLIYOR: ", "NON RIUSCITO, RIAVVIO: ")) + why
-                : pct >= 100 ? String(L("DONE, RESTARTING", "BİTTİ, YENİDEN BAŞLIYOR", "FATTO, SI RIAVVIA"))
-                             : String(L("DO NOT TURN IT OFF", "KAPATMA", "NON SPEGNERE"));
+  String line = *why ? String(L("FAILED, RESTARTING: ", "OLMADI, YENİDEN BAŞLIYOR: ", "NON RIUSCITO, RIAVVIO: ", "ERROR, SE REINICIA: ")) + why
+                : pct >= 100 ? String(L("DONE, RESTARTING", "BİTTİ, YENİDEN BAŞLIYOR", "FATTO, SI RIAVVIA", "LISTO, SE REINICIA"))
+                             : String(L("DO NOT TURN IT OFF", "KAPATMA", "NON SPEGNERE", "NO LO APAGUES"));
   auto middle = [](const char *s, int y, int p, const Ink &ink) { text(s, (W - textWidth(s, p)) / 2, y, p, ink); };
-  middle(L("UPDATING", "GÜNCELLENİYOR", "AGGIORNAMENTO"), 20, 3, HOT_INK);
+  middle(L("UPDATING", "GÜNCELLENİYOR", "AGGIORNAMENTO", "ACTUALIZANDO"), 20, 3, HOT_INK);
   middle((String(pct) + "%").c_str(), 54, 4, LIT_INK);
   for (int i = 0; i < 40; i++) rect(82 + i * 12, 98, 8, 14, pct * 40 >= (i + 1) * 100 ? LIT : GHOST);
   middle(line.c_str(), 132, 2, DIM_INK);
@@ -587,24 +600,24 @@ void SettingsUi_Draw()
     const HelpPage &h = HELP_PAGES[help_page];
     char corner[8];
     snprintf(corner, sizeof(corner), "%d/%d", help_page + 1, HELP_COUNT);
-    drawLines(L(h.title_en, h.title_tr, h.title_it), L(h.en, h.tr, h.it), 4, false, corner);
+    drawLines(L(h.title_en, h.title_tr, h.title_it, h.title_es), L(h.en, h.tr, h.it, h.es), 4, false, corner);
   } else if (sel == WIFI) {
     String l[4];
     bool up = WiFi.status() == WL_CONNECTED;
-    l[0] = up ? WiFi.SSID() : String(L("NOT CONNECTED", "BAĞLI DEĞİL", "NON CONNESSO"));
+    l[0] = up ? WiFi.SSID() : String(L("NOT CONNECTED", "BAĞLI DEĞİL", "NON CONNESSO", "SIN CONEXIÓN"));
     if (up && l[0].length() > 17) l[0] = l[0].substring(0, 17);  // the QR code takes the right side
     l[1] = up ? WiFi.localIP().toString() : String();
-    l[2] = up ? String(L("SIGNAL ", "SİNYAL ", "SEGNALE ")) + WiFi.RSSI() + " DBM" : String();
-    l[3] = L("HOLD: NEW WI-FI", "TUT: YENİ WI-FI", "TIENI: NUOVO WI-FI");
+    l[2] = up ? String(L("SIGNAL ", "SİNYAL ", "SEGNALE ", "SEÑAL ")) + WiFi.RSSI() + " DBM" : String();
+    l[3] = L("HOLD: NEW WI-FI", "TUT: YENİ WI-FI", "TIENI: NUOVO WI-FI", "MANTÉN: NUEVO WI-FI");
     const char *p[4] = { l[0].c_str(), l[1].c_str(), l[2].c_str(), l[3].c_str() };
-    drawLines(up ? L("SCAN FOR SETTINGS", "AYARLAR İÇİN OKUT", "INQUADRA IL QR") : L("NETWORK", "AĞ", "RETE"), p, 4, true);
+    drawLines(up ? L("SCAN FOR SETTINGS", "AYARLAR İÇİN OKUT", "INQUADRA IL QR", "ESCANEA EL QR") : L("NETWORK", "AĞ", "RETE", "RED"), p, 4, true);
     if (up) drawQr("http://" + l[1] + "/settings");  // the IP: Android often cannot resolve .local
   } else if (sel == PAIR) {
     String name = BleSetup_Name();
-    const char *p[4] = { name.c_str(), L("RESTARTS AND SHOWS THE PIN", "YENİDEN BAŞLAR, PIN GÖSTERİR", "SI RIAVVIA E MOSTRA IL PIN"),
-                         L("THE WI-FI IS KEPT", "WI-FI KORUNUR", "IL WI-FI RESTA SALVATO"),
-                         L("HOLD: START PAIRING", "BASILI TUT: EŞLEŞTİR", "TIENI PREMUTO: AVVIA") };
-    drawLines(L("PAIR THE FREECLOCK APP", "FREECLOCK UYGULAMASI", "ABBINA L'APP FREECLOCK"), p, 4, true);
+    const char *p[4] = { name.c_str(), L("RESTARTS AND SHOWS THE PIN", "YENİDEN BAŞLAR, PIN GÖSTERİR", "SI RIAVVIA E MOSTRA IL PIN", "SE REINICIA Y MUESTRA EL PIN"),
+                         L("THE WI-FI IS KEPT", "WI-FI KORUNUR", "IL WI-FI RESTA SALVATO", "EL WI-FI SE CONSERVA"),
+                         L("HOLD: START PAIRING", "BASILI TUT: EŞLEŞTİR", "TIENI PREMUTO: AVVIA", "MANTÉN PULSADO: INICIAR") };
+    drawLines(L("PAIR THE FREECLOCK APP", "FREECLOCK UYGULAMASI", "ABBINA L'APP FREECLOCK", "VINCULA LA APP FREECLOCK"), p, 4, true);
   } else if (sel == ABOUT) {
     String version = FW_VERSION;
     int hash = version.lastIndexOf("-g");  // git describe between releases: v2.2.1-36-g2d7a356
@@ -612,9 +625,9 @@ void SettingsUi_Draw()
     String l[3];
     l[0] = BleSetup_Name() + " · FIRMWARE " + version;
     l[1] = WiFi.status() == WL_CONNECTED ? "IP " + WiFi.localIP().toString() + " · " + WiFi.RSSI() + " DBM"
-                                         : String(L("NOT CONNECTED", "BAĞLI DEĞİL", "NON CONNESSO"));
-    if (state.batt_pct >= 0) l[2] = String(L("BATTERY ", "PİL %", "BATTERIA ")) + state.batt_pct + L("% · ", " · ", "% · ");
-    l[2] += L("ON FOR ", "AÇIK: ", "ACCESO DA ") + uptime();
+                                         : String(L("NOT CONNECTED", "BAĞLI DEĞİL", "NON CONNESSO", "SIN CONEXIÓN"));
+    if (state.batt_pct >= 0) l[2] = String(L("BATTERY ", "PİL %", "BATTERIA ", "BATERÍA ")) + state.batt_pct + L("% · ", " · ", "% · ", "% · ");
+    l[2] += L("ON FOR ", "AÇIK: ", "ACCESO DA ", "ENCENDIDO: ") + uptime();
     const char *p[3] = { l[0].c_str(), l[1].c_str(), l[2].c_str() };
     drawLines("FREECLOCK WAVE", p, 3, true);
     bool hot;
@@ -626,7 +639,7 @@ void SettingsUi_Draw()
   }
   noClip();
   if (sel == WIFI && wifiConfirming()) {
-    ClockFaces_Banner(L("HOLD AGAIN: FORGET WI-FI + SETUP", "TEKRAR BASILI TUT: WI-FI UNUT + KURULUM", "TIENI DI NUOVO: RESET WI-FI"));
+    ClockFaces_Banner(L("HOLD AGAIN: FORGET WI-FI + SETUP", "TEKRAR BASILI TUT: WI-FI UNUT + KURULUM", "TIENI DI NUOVO: RESET WI-FI", "MANTÉN OTRA VEZ: BORRAR WI-FI"));
   }
 }
 
@@ -651,7 +664,7 @@ void SettingsUi_Hold()
   }
   if (sel == PAIR) {
     board().setDisplayOn(true);
-    board().showNotice(L("Pairing the app", "Uygulama eşleştirme", "Abbinamento app"), L("Bluetooth setup will open", "Bluetooth kurulumu açılacak", "Si aprirà la configurazione Bluetooth"));
+    board().showNotice(L("Pairing the app", "Uygulama eşleştirme", "Abbinamento app", "Vincular la app"), L("Bluetooth setup will open", "Bluetooth kurulumu açılacak", "Si aprirà la configurazione Bluetooth", "Se abrirá la configuración Bluetooth"));
     delay(1500);
     BleSetup_Restart(false);
   }
@@ -662,7 +675,7 @@ void SettingsUi_Hold()
   }
   wifi_confirm_until = 0;
   board().setDisplayOn(true);
-  board().showNotice(L("Resetting Wi-Fi", "Wi-Fi sıfırlanıyor", "Reset del Wi-Fi"), L("Bluetooth setup will open", "Bluetooth kurulumu açılacak", "Si aprirà la configurazione Bluetooth"));
+  board().showNotice(L("Resetting Wi-Fi", "Wi-Fi sıfırlanıyor", "Reset del Wi-Fi", "Borrando el Wi-Fi"), L("Bluetooth setup will open", "Bluetooth kurulumu açılacak", "Si aprirà la configurazione Bluetooth", "Se abrirá la configuración Bluetooth"));
   delay(1500);
   Net_ResetWifi();
 }
