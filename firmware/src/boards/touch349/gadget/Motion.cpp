@@ -22,15 +22,24 @@ static i2c_master_dev_handle_t dev = nullptr;
 static bool ok = false;
 static volatile float raw[3] = { 0, 0, 1 }, grav[3] = { 0, 0, 1 };
 static volatile float shake = 0;
-static volatile bool knock = false;
+// When each knock landed: a ring written by the sampling task only and read by the main loop only.
+static constexpr uint32_t KNOCK_RING = 8;
+static volatile uint32_t knock_at[KNOCK_RING];
+static volatile uint32_t knock_head = 0;
+static uint32_t knock_tail = 0;
 static volatile uint32_t knock_count = 0;
-static volatile uint32_t knock_quiet_until = 0;
 // peak of the last ~4 s in 1 s buckets (for /status)
 static volatile float peak_bucket[4] = { 0, 0, 0, 0 };
 static volatile uint32_t peak_sec[4] = { 0, 0, 0, 0 };
 
 // A knock: the magnitude jumps this far off its baseline (g). Noise at 1 kHz is about 0.005 g, a speaker beep about 0.03 g.
 static const float KNOCK_G = 0.12f;
+static const uint32_t KNOCK_GAP_MS = 120;  // short enough for a quick double knock, longer than the ring of most knocks
+// A hard knock rings longer: the next one must also beat half its peak, fading with this time constant (s).
+static const float KNOCK_FADE_S = 0.15f;
+// The case moved by hand, not knocked: the distance from 1 g, averaged over MOVE_S, stays high. A knock lasts a few ms and
+// barely moves the average, so a hard first knock does not hide the second one.
+static const float MOVE_S = 0.15f, MOVE_G = 0.2f;
 
 static bool writeReg(uint8_t reg, uint8_t val) { return bus->i2c_write_buff(dev, reg, &val, 1) == ESP_OK; }
 
@@ -46,7 +55,8 @@ static void toScreen(const float *s, float *o)
 
 static void sampleTask(void *)
 {
-  float g[3] = { 0, 0, 1 }, base = 1, sh = 0;
+  float g[3] = { 0, 0, 1 }, base = 1, sh = 0, move = 0, peak = 0;
+  uint32_t knocked = 0;
   uint32_t last = millis();
   TickType_t wake = xTaskGetTickCount();
   for (;;) {
@@ -74,6 +84,7 @@ static void sampleTask(void *)
     float dev_g = fabsf(mag - 1);
     sh = max(sh * expf(-dt / 0.35f), constrain((dev_g - 0.35f) / 0.9f, 0.0f, 1.0f));
     shake = sh;
+    move += (dev_g - move) * (1 - expf(-dt / MOVE_S));
 
     uint32_t sec = now / 1000;
     int bi = sec & 3;
@@ -83,10 +94,15 @@ static void sampleTask(void *)
     }
     if (dev > peak_bucket[bi]) peak_bucket[bi] = dev;
 
-    if (dev > KNOCK_G && sh < 0.3f && (int32_t)(now - knock_quiet_until) > 0) {
-      knock = true;
+    peak *= expf(-dt / KNOCK_FADE_S);
+    if (now - knocked <= KNOCK_GAP_MS) {
+      peak = max(peak, dev);  // still the same knock
+    } else if (dev > max(KNOCK_G, peak * 0.5f) && move < MOVE_G) {
+      knocked = now;
+      peak = dev;
+      knock_at[knock_head % KNOCK_RING] = now;
+      knock_head = knock_head + 1;
       knock_count = knock_count + 1;
-      knock_quiet_until = now + 120;  // short enough for a quick double knock (21: two knocks = hit), longer than the ring
     }
   }
 }
@@ -138,9 +154,20 @@ float Motion_Shake() { return shake; }
 
 bool Motion_TakeKnock()
 {
-  bool k = knock;
-  knock = false;
+  uint32_t head = knock_head;
+  bool k = head != knock_tail;
+  knock_tail = head;
   return k;
+}
+
+bool Motion_NextKnock(uint32_t &t)
+{
+  uint32_t head = knock_head;
+  if (head == knock_tail) return false;
+  if (head - knock_tail > KNOCK_RING) knock_tail = head - KNOCK_RING;  // the oldest ones were overwritten
+  t = knock_at[knock_tail % KNOCK_RING];
+  knock_tail++;
+  return true;
 }
 
 uint32_t Motion_KnockCount() { return knock_count; }

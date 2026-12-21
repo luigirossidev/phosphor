@@ -18,8 +18,8 @@ using namespace vfd;
 // are left. The dealer stands on every 17 (soft too); no double, no split, no insurance. A blackjack is just a won hand.
 // The match lives in RAM: leave the app and come back, it carries on (a finished one starts over).
 // HIT / STAND / DEAL: the buttons on the right, under the score and one pip per hand. Knocks on the table (the motion
-// sensor): on your turn one knock is STAND and two quick knocks (within 450 ms) are HIT; between hands a knock deals.
-// One knock waits out the 450 ms (the STAND button is ringed meanwhile); a missed second knock then stands, which never
+// sensor): on your turn one knock is STAND and two quick knocks (within 600 ms) are HIT; between hands a knock deals.
+// One knock waits out the 600 ms (the STAND button is ringed meanwhile); a missed second knock then stands, which never
 // busts you, where the other way round it would draw a card. A knock that is just the finger landing on the glass is
 // ignored.
 // The dealer is a character on the left: six poses per theme (assets dealer_<pose>_<theme>, see RetroSprite_Draw), a
@@ -73,10 +73,11 @@ int hands_done = 0, p_wins = 0, d_wins = 0;
 // input
 bool touching = false;
 uint32_t last_down_ms = 0, last_up_ms = 0;
-constexpr uint32_t KNOCK_PAIR_MS = 450;   // the second knock of a pair lands within this of the first
+constexpr uint32_t KNOCK_PAIR_MS = 600;   // the second knock of a pair lands within this of the first
 constexpr uint32_t KNOCK_TOUCH_MS = 140;  // the touch driver reports a finger up to ~140 ms after the knock it makes
 uint32_t knock_t[2] = { 0, 0 };           // the knocks heard so far: one, or a pair
 int knock_n = 0;
+uint32_t missed_ms = 0;                   // the last knock that came too early, 0 = none: see the tick
 
 // the dealer
 char bubble[96] = "";
@@ -907,6 +908,7 @@ void blackjackEnter()
   lock_until = now + 300;
   touching = false;
   knock_n = 0;
+  missed_ms = 0;
   Motion_TakeKnock();  // forget old knocks
   jingle_n = 0;
   last_input_ms = now;
@@ -973,27 +975,34 @@ void blackjackTick()
   // (a double knock on the betting screen deals once; its second knock lands in the deal and is gone). A knock lands
   // slightly before the touch driver reports the finger (30 ms polling): a knock is acted on KNOCK_TOUCH_MS late at the
   // earliest, so touchNear() can tell a real knock from a finger landing on the glass.
-  if (Motion_TakeKnock()) {
-    bool listen = (int32_t)(now - beep_quiet_until) > 0 && (int32_t)(now - lock_until) >= 0 &&
+  // The second knock of a pair whose first one was dropped is dropped too: alone it would stand.
+  uint32_t t;
+  while (Motion_NextKnock(t)) {
+    bool listen = (int32_t)(t - beep_quiet_until) > 0 && (int32_t)(t - lock_until) >= 0 &&
                   (ph == Ph::Player || ph == Ph::Start || ph == Ph::Result || ph == Ph::Over);
-    if (listen) {
-      if (knock_n == 1 && (int32_t)(now - knock_t[0]) <= (int32_t)KNOCK_PAIR_MS) {
-        knock_t[1] = now;
+    if (!listen) {
+      missed_ms = t;
+    } else if (missed_ms && t - missed_ms <= KNOCK_PAIR_MS) {
+      missed_ms = 0;
+    } else {
+      if (knock_n == 1 && t - knock_t[0] <= KNOCK_PAIR_MS) {
+        knock_t[1] = t;
         knock_n = 2;
       } else if (knock_n == 0) {
-        knock_t[0] = now;
+        knock_t[0] = t;
         knock_n = 1;
       }
       state.dirty = true;
     }
   }
   if (knock_n) {
-    uint32_t since0 = now - knock_t[0], last = knock_t[knock_n - 1];
+    // signed: a knock can land just after `now` was read
+    int32_t since0 = (int32_t)(now - knock_t[0]), since = (int32_t)(now - knock_t[knock_n - 1]);
     bool finger = touchNear(knock_t[0]) || (knock_n == 2 && touchNear(knock_t[1]));
     int n = 0;
-    if (ph != Ph::Player) n = since0 >= KNOCK_TOUCH_MS ? 1 : 0;            // betting / result: deal now
-    else if (knock_n == 2) n = now - last >= KNOCK_TOUCH_MS ? 2 : 0;       // a pair: hit
-    else if (since0 > KNOCK_PAIR_MS) n = 1;                              // no second knock came: stand
+    if (ph != Ph::Player) n = since0 >= (int32_t)KNOCK_TOUCH_MS ? 1 : 0;    // betting / result: deal now
+    else if (knock_n == 2) n = since >= (int32_t)KNOCK_TOUCH_MS ? 2 : 0;  // a pair: hit
+    else if (since0 > (int32_t)KNOCK_PAIR_MS) n = 1;                    // no second knock came: stand
     if (n) {
       knock_n = 0;
       state.dirty = true;

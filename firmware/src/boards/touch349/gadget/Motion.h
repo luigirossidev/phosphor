@@ -15,8 +15,10 @@ void Motion_Gravity(float &x, float &y, float &z);
 void Motion_Raw(float &x, float &y, float &z);
 // Shaking right now, 0 (still) .. 1 (hard), decays within a second after it stops.
 float Motion_Shake();
-// True once per knock (a short sharp tap on the desk or the case).
+// A knock is a short sharp tap on the desk or the case. True if there was any since the last call; forgets them all.
 bool Motion_TakeKnock();
+// The oldest knock not taken yet and the millis() at which it landed; false when there is none.
+bool Motion_NextKnock(uint32_t &t);
 // Diagnostics for /status: knocks counted since boot, and the biggest jump off the baseline (g) in the last ~4 s.
 uint32_t Motion_KnockCount();
 float Motion_KnockPeak();
