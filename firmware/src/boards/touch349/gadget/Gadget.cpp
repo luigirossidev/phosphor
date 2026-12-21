@@ -36,6 +36,7 @@
 #include "Wave.h"
 #include "Weather.h"
 #include "../../../core/BleSetup.h"
+#include "../../../core/Ota.h"
 
 using namespace vfd;
 
@@ -1264,8 +1265,21 @@ static void wakeTick()
   if (wake_back.dark) board().setDisplayOn(false);
 }
 
+// The alarm (or its snooze) rings now or within ten minutes: no time to start an update.
+static bool alarmSoon(const DateTime &now)
+{
+  if (ringing || snoozed) return true;
+  int left = (alarm_h * 60 + alarm_m - now.hour * 60 - now.minute + 1440) % 1440;
+  return alarm_on && left <= 10;
+}
+
 void Gadget_Tick(const DateTime &now)
 {
+  if (Ota_Installing()) {  // the screen shows the progress, nothing else runs
+    Wake_SetBusy(true);
+    board().setMicIndicator(0);
+    return;
+  }
   settings::tick();
   hintTick();
   {  // a device command the assistant asked for (tools run here, on the UI thread: some save to flash)
@@ -1331,6 +1345,12 @@ void Gadget_Tick(const DateTime &now)
   Study_Tick();
   moveTick(now);
   Motion_Update();
+  Ota_Tick(Radio_On() || state.mode == Mode::Assistant || ringing, alarmSoon(now));
+  if (Ota_Installing()) {  // just started
+    Radio_Stop();
+    Wake_Release();
+    board().setDisplayOn(true);
+  }
 }
 
 bool Gadget_Draws(Mode m)
@@ -1343,6 +1363,10 @@ bool Gadget_Draws(Mode m)
 
 void Gadget_Render(const DateTime &now)
 {
+  if (Ota_Installing()) {
+    SettingsUi_DrawUpdate();
+    return;
+  }
   switch (state.mode) {
     case Mode::Clock: drawClock(now); break;
     case Mode::Radio: drawRadio(now); break;
@@ -1403,6 +1427,7 @@ uint32_t Gadget_FrameMs(Mode m)
 
 static uint32_t frameMsBase(Mode m)
 {
+  if (Ota_Installing()) return 250;
   if (volume_shown_ms && millis() - volume_shown_ms < VOLUME_SHOW_MS + 100) return 100;
   switch (m) {
     case Mode::Clock: return theme::current() == theme::C64 ? 50 : ringing ? 150 : 500;
@@ -1546,7 +1571,7 @@ static void tapTimer(int x, int y)
 
 bool Gadget_TouchDown(int x, int y)
 {
-  if (state.mode != Mode::App || ringing || phase == Phase::Done) return false;
+  if (state.mode != Mode::App || ringing || phase == Phase::Done || Ota_Installing()) return false;
   if (!Apps_TouchDown(x, y)) return false;
   last_touch_ms = millis();
   state.dirty = true;
@@ -1560,6 +1585,7 @@ void Gadget_TouchUp()
 
 void Gadget_Gesture(Gesture g, int x, int y)
 {
+  if (Ota_Installing()) return;
   last_touch_ms = millis();
   if (ringing) {  // a hold (or a button) ends it, any other touch buys ten minutes
     if (g == Gesture::LongPress) {
@@ -1672,6 +1698,17 @@ void Gadget_Gesture(Gesture g, int x, int y)
 
 String Gadget_Command(const String &name, const String &arg)
 {
+  if (name == "update") {  // "" = state | check | install (the app's update page follows it in /status)
+    if (arg == "check") Ota_Check();
+    if (arg == "install" && !Ota_Installing()) {
+      state.mode = Mode::Settings;  // off any page that holds the microphone, the speaker or pictures
+      state.mode_until_ms = 0;
+      state.dirty = true;
+      Ota_Install();
+    }
+    return Ota_Json();
+  }
+  if (Ota_Installing()) return "{\"error\":\"updating\"}";
   if (name == "setup") {  // the Bluetooth setup, Wi-Fi kept (to pair the FreeClock app again); restarts after the answer
     xTaskCreate([](void *) {
       delay(500);

@@ -153,7 +153,7 @@ menu (in a game, from the pause or title screen).
 
 The last page. Look, clock style, temperature unit, language (English, Turkish or Italian), brightness, city, auto page turn,
 holiday lights, night dimming, which pages show, help pages for every gesture, Wi-Fi (with a QR code that opens the
-settings page on your phone), Pair app (shows the PIN again, Wi-Fi kept) and About (Bluetooth name, version, IP address, signal, battery, time since the last restart).
+settings page on your phone), Pair app (shows the PIN again, Wi-Fi kept) and About (Bluetooth name, version, IP address, signal, battery, time since the last restart, updates).
 
 ## Setup
 
@@ -201,6 +201,9 @@ setup again), RESET restarts.
   network if there are two.
 - **The Wi-Fi changed (new router or password):** hold BOOT for 5 seconds. The board forgets the saved Wi-Fi and opens
   the Bluetooth setup until it is online again; or set it from the installer (**Connect**, then **Change Wi-Fi**).
+- **Updating:** the board looks for a new version on the FreeClock portal once a day. When there is one, **Settings >
+  About** offers it: hold to install it, or use **Update** in the FreeClock app. It takes about a minute and the board
+  restarts by itself; if anything goes wrong, the version you have stays. Nothing installs without you.
 - **The app does not find `fcWave-…`:** the board shows it only during the setup (screen **FreeClock Wave setup**). Turn
   Bluetooth on and give the app the Bluetooth permission. To pair a phone again without losing the Wi-Fi, hold
   **Settings > Pair app** on the board: it restarts and shows the PIN.

@@ -16,9 +16,14 @@ bool ok();
 const char *version();            // the pack's version string, "" without a pack
 const uint8_t *find(const char *name, uint32_t *size = nullptr);  // nullptr when missing
 
+// SHA-256 of the mapped pack with its version string taken as zeros: the same pictures give the same digest in every build.
+bool digest(uint8_t out[32]);
+
 // Replacing the pack (POST /assets): unmaps it, then writes the stream from the start of the partition.
 bool writeBegin();
 bool write(const uint8_t *data, size_t len);
 bool writeEnd();  // true when the new pack reads back valid; restart afterwards
+// The magic is written last, by writeEnd(): a pack cut short is no pack, and the pages draw without pictures.
+void drop();      // unmaps the pack and makes it invalid
 
 }  // namespace assets

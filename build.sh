@@ -59,9 +59,11 @@ else
     0x10000 "$BUILD/$SKETCH.ino.bin"
 fi
 python3 tools/pack_assets.py assets "$BUILD/assets.bin" "$VERSION"
+python3 tools/pack_ota.py "$BUILD/$SKETCH.ino.bin" "$BUILD/assets.bin" "$BUILD/fcwave-ota.bin"
 echo "Version: $VERSION"
 echo "Built: $BUILD/$SKETCH.ino.bin (app), $BUILD/phosphor-full.bin (full flash image, write at 0x0),"
-echo "       $BUILD/assets.bin (asset pack, write at $ASSETS_OFFSET)"
+echo "       $BUILD/assets.bin (asset pack, write at $ASSETS_OFFSET),"
+echo "       $BUILD/fcwave-ota.bin (app and assets in one file, for the FreeClock portal)"
 
 [[ -z "$TARGET" ]] && exit 0
 

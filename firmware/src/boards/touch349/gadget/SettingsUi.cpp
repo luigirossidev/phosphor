@@ -8,6 +8,7 @@
 #include "ClockFaces.h"
 #include "../../../core/BleSetup.h"
 #include "../../../core/net.h"
+#include "../../../core/Ota.h"
 #include "../../../core/Board.h"
 #include "../../../core/state.h"
 #include "Gadget.h"
@@ -155,6 +156,7 @@ static int xmas = -1;       // holidays: 0 = by the date, 1 = always, 2 = never;
 
 static int city_idx = -1;          // city picked from the list, -1 = the saved one
 static uint32_t wifi_confirm_until = 0;  // "hold again to forget Wi-Fi" is waiting for the second hold until then
+static bool about_asked = false;         // the last look for updates was asked for here: say how it went
 static uint32_t city_save_at = 0;  // when to save it (stepping stopped), 0 = nothing pending
 
 enum class Look : uint8_t { Idle, Running, Found, Failed };
@@ -311,7 +313,7 @@ static bool wifiConfirming() { return wifi_confirm_until && (int32_t)(wifi_confi
 
 bool SettingsUi_Busy()
 {
-  return wifiConfirming() || look == Look::Running || ((look == Look::Found || look == Look::Failed) && millis() - look_done_ms < NOTE_MS + 200);
+  return wifiConfirming() || Ota_State() != OtaState::Idle || look == Look::Running || ((look == Look::Found || look == Look::Failed) && millis() - look_done_ms < NOTE_MS + 200);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -384,7 +386,7 @@ static void drawList()
       sprite(ARROW, 7, LIST_X, y, 2, HOT, true);
       text(name, LIST_X + 18, y, 2, LIT_INK);
     } else {
-      text(name, LIST_X + 18, y, 2, DIM_INK);
+      text(name, LIST_X + 18, y, 2, i == ABOUT && Ota_Available() ? HOT_INK : DIM_INK);  // an update waits there
     }
   }
   // where the window is in the list
@@ -542,6 +544,40 @@ static String uptime()
   return String(min / (24 * 60)) + L(" DAYS", " GÜN", " GIORNI");
 }
 
+// The last line of ABOUT: the update when there is something to say about it, else the credit to Phosphor.
+static String updateLine(bool &hot)
+{
+  hot = true;
+  if (Ota_State() == OtaState::Checking) return L("LOOKING FOR UPDATES...", "GÜNCELLEME ARANIYOR...", "CERCO AGGIORNAMENTI...");
+  bool fresh = Ota_CheckedMs() && about_asked && millis() - Ota_CheckedMs() < NOTE_MS;
+  if (Ota_State() == OtaState::Failed || (fresh && *Ota_Error())) {
+    String why = Ota_Error();
+    if (why == "net") return L("THE PORTAL DOES NOT ANSWER", "SUNUCU YANIT VERMİYOR", "IL PORTALE NON RISPONDE");
+    if (why == "battery") return L("BATTERY LOW: CHARGE IT FIRST", "PİL AZ: ÖNCE ŞARJ ET", "BATTERIA BASSA: RICARICA PRIMA");
+    if (why == "alarm") return L("THE ALARM IS ABOUT TO RING", "ALARM ÇALMAK ÜZERE", "LA SVEGLIA STA PER SUONARE");
+    return String(L("UPDATE FAILED: ", "GÜNCELLENEMEDİ: ", "NON RIUSCITO: ")) + why;
+  }
+  if (Ota_Available()) return String(L("RELEASE ", "SÜRÜM ", "VERSIONE ")) + Ota_Latest() + L(": HOLD TO INSTALL", ": BASILI TUT, YÜKLE", ": TIENI E INSTALLA");
+  if (fresh) return L("THIS IS THE LATEST VERSION", "EN SON SÜRÜM", "È LA VERSIONE PIÙ RECENTE");
+  hot = false;
+  return L("BASED ON PHOSPHOR BY MELIH KORAY", "TEMEL: PHOSPHOR, MELİH KORAY", "BASATO SU PHOSPHOR DI MELIH KORAY");
+}
+
+void SettingsUi_DrawUpdate()
+{
+  clear();
+  int pct = Ota_Percent();
+  const char *why = Ota_Error();
+  String line = *why ? String(L("FAILED, RESTARTING: ", "OLMADI, YENİDEN BAŞLIYOR: ", "NON RIUSCITO, RIAVVIO: ")) + why
+                : pct >= 100 ? String(L("DONE, RESTARTING", "BİTTİ, YENİDEN BAŞLIYOR", "FATTO, SI RIAVVIA"))
+                             : String(L("DO NOT TURN IT OFF", "KAPATMA", "NON SPEGNERE"));
+  auto middle = [](const char *s, int y, int p, const Ink &ink) { text(s, (W - textWidth(s, p)) / 2, y, p, ink); };
+  middle(L("UPDATING", "GÜNCELLENİYOR", "AGGIORNAMENTO"), 20, 3, HOT_INK);
+  middle((String(pct) + "%").c_str(), 54, 4, LIT_INK);
+  for (int i = 0; i < 40; i++) rect(82 + i * 12, 98, 8, 14, pct * 40 >= (i + 1) * 100 ? LIT : GHOST);
+  middle(line.c_str(), 132, 2, DIM_INK);
+}
+
 void SettingsUi_Draw()
 {
   clear();
@@ -579,9 +615,11 @@ void SettingsUi_Draw()
                                          : String(L("NOT CONNECTED", "BAĞLI DEĞİL", "NON CONNESSO"));
     if (state.batt_pct >= 0) l[2] = String(L("BATTERY ", "PİL %", "BATTERIA ")) + state.batt_pct + L("% · ", " · ", "% · ");
     l[2] += L("ON FOR ", "AÇIK: ", "ACCESO DA ") + uptime();
-    const char *p[4] = { l[0].c_str(), l[1].c_str(), l[2].c_str(),
-                         L("BASED ON PHOSPHOR BY MELIH KORAY", "TEMEL: PHOSPHOR, MELİH KORAY", "BASATO SU PHOSPHOR DI MELIH KORAY") };
-    drawLines("FREECLOCK WAVE", p, 4, true);
+    const char *p[3] = { l[0].c_str(), l[1].c_str(), l[2].c_str() };
+    drawLines("FREECLOCK WAVE", p, 3, true);
+    bool hot;
+    String update = updateLine(hot);
+    text(update.c_str(), PX0, 46 + 3 * 28, 2, hot ? HOT_INK : DIM_INK);
     drawLogo(PX1 - INFO_LOGO_W, 11);
   } else {
     drawValue();
@@ -601,10 +639,16 @@ void SettingsUi_Step(int dir)
   sel = constrain(sel + dir, 0, ITEM_COUNT - 1);
 }
 
-// PAIR: the Bluetooth setup with the network kept. WIFI: same path as holding BOOT for 5 s (notice, then forget the
+// ABOUT: installs the update that waits, else looks for one. PAIR: the Bluetooth setup with the network kept. WIFI: same path as holding BOOT for 5 s (notice, then forget the
 // network and open the Bluetooth setup).
 void SettingsUi_Hold()
 {
+  if (sel == ABOUT) {
+    about_asked = true;
+    if (Ota_Available()) Ota_Install();
+    else Ota_Check();
+    return;
+  }
   if (sel == PAIR) {
     board().setDisplayOn(true);
     board().showNotice(L("Pairing the app", "Uygulama eşleştirme", "Abbinamento app"), L("Bluetooth setup will open", "Bluetooth kurulumu açılacak", "Si aprirà la configurazione Bluetooth"));

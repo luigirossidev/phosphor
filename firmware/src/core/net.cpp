@@ -32,6 +32,7 @@
 #include "Assets.h"
 #include "Audio.h"
 #include "Improv.h"
+#include "Ota.h"
 #include "BleSetup.h"
 #include "Watchdog.h"
 #include "state.h"
@@ -196,7 +197,7 @@ fetch('/status').then(r => r.json()).then(s => { st = s; $('name').textContent =
 
 static void sendStatus()
 {
-  char json[1024];
+  char json[1280];
   static const char *MODE_NAMES[] = { "clock", "info", "message", "image", "aquarium", "aquarium-night", "radio", "weather", "timer", "snow", "fire", "sea", "study", "wave", "lava", "hourglass", "settings", "tools", "play", "app", "move", "assistant" };
   const char *mode = MODE_NAMES[(int)state.mode];
   char knock[64] = "";
@@ -205,11 +206,11 @@ static void sendStatus()
   snprintf(knock, sizeof(knock), ",\"knock_n\":%lu,\"knock_peak\":%.3f", (unsigned long)Motion_KnockCount(), Motion_KnockPeak());
 #endif
   snprintf(json, sizeof(json),
-           "{\"name\":\"%s\",\"fw\":\"%s\",\"ip\":\"%s\",\"rssi\":%d,\"mode\":\"%s\","
+           "{\"name\":\"%s\",\"device\":\"" OTA_DEVICE "\",\"fw\":\"%s\",\"update\":%s,\"ip\":\"%s\",\"rssi\":%d,\"mode\":\"%s\","
            "\"temp_c\":%.2f,\"humidity\":%.1f,\"battery_v\":%.2f,\"battery_pct\":%d,\"charging\":%s,\"uptime_s\":%lu,"
            "\"heap_free\":%u,\"psram_free\":%u,"
            "\"model\":\"%s\",\"width\":%d,\"height\":%d,\"format\":\"%s\",\"speaker\":%s,\"volume\":%d,\"inverted\":%s,\"display\":%d,\"brightness\":%d,\"dim\":%d,\"reset\":\"%s\",\"board_rev\":\"%s\"%s}",
-           state.name.c_str(), FW_VERSION, Net_Ip().c_str(), Net_Rssi(), mode,
+           state.name.c_str(), FW_VERSION, Ota_Json().c_str(), Net_Ip().c_str(), Net_Rssi(), mode,
            isnan(state.temp_c) ? 0.0 : state.temp_c, isnan(state.humi) ? 0.0 : state.humi, state.batt_v, state.batt_pct,
            state.charging ? "true" : "false",
            (unsigned long)(millis() / 1000), (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getFreePsram(),
